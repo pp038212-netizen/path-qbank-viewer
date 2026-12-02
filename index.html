@@ -307,7 +307,7 @@
     .status-banner.incorrect { background: var(--uw-red-bg); color: var(--uw-red); }
 
     .exp-section-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -318,8 +318,16 @@
     .objective-box {
       background: #f8fafc;
       border-left: 4px solid var(--uw-navy);
-      padding: 12px 14px;
-      margin-top: 16px;
+      padding: 11px 14px;
+      margin-top: 14px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .markers-box {
+      background: #f0fdf4;
+      border-left: 4px solid var(--uw-green);
+      padding: 11px 14px;
+      margin-top: 10px;
       border-radius: 0 4px 4px 0;
     }
 
@@ -503,17 +511,17 @@
           </div>
           <div>
             <label class="field-label">Block Topic / Tag (Optional)</label>
-            <input type="text" id="topicInput" placeholder="e.g., Renal Tumors, Soft Tissue IHC, Forensics" />
+            <input type="text" id="topicInput" placeholder="e.g., Forensic Pathology, Renal Tumors, Soft Tissue" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Paste Raw Text, Markdown, or JSON Output Below</label>
-          <textarea id="pasteInput" rows="12" placeholder="Paste one or multiple questions directly from OpenEvidence or Doximity here..."></textarea>
+          <label class="field-label">Paste Raw Output from OpenEvidence or Doximity Below</label>
+          <textarea id="pasteInput" rows="12" placeholder="Paste the full OpenEvidence or Doximity output directly here..."></textarea>
         </div>
 
         <div class="format-hint">
-          <strong>Auto-Detected Formats:</strong> Accepts standard Markdown or plain-text questions (<code>Question 1</code> or <code>1.</code>, choices <code>A.</code>–<code>E.</code> or <code>A)</code>–<code>E)</code>, <code>Correct Answer: B</code>, <code>Explanation:</code>, <code>Educational Objective:</code>) as well as raw JSON arrays.
+          <strong>Supported Formats:</strong> Automatically handles OpenEvidence Dotflow outputs (with <code>Question N</code>, <code>&lt;div style="page-break-after: always;"&gt;&lt;/div&gt;</code>, <code>Answer N: X</code>, distractor bullets <code>- A: ...</code>, <code>High-yield pearl:</code>, and trailing <code>Answer Key</code>) as well as standard Doximity Q&amp;A and JSON arrays.
         </div>
 
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -586,7 +594,7 @@
         .replace(/>/g, "&gt;");
     }
 
-    // 1. Try JSON parsing first
+    // 1. JSON Parser
     function tryParseJSON(raw) {
       const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
       const items = [];
@@ -609,12 +617,20 @@
       return items.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
     }
 
-    // 2. Smart Markdown / Plain-Text Parser for OpenEvidence & Doximity outputs
+    // 2. OpenEvidence & Doximity Natural-Text Parser
     function parseNaturalText(raw, defaultSource, defaultTopic) {
-      const normalized = raw.replace(/\r\n/g, "\n").trim();
-      // Split into question blocks when preceded by Question N / **Question N** / ### Question N / 1.
-      const blocks = normalized
-        .split(/\n(?=(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s*]|\n\s*(?:\*\*)?\d+[\.\)]\s+(?=[A-Z]))/i)
+      // Remove HTML page-break divs, leading format notes, and trailing Answer Key section
+      let cleaned = raw
+        .replace(/\r\n/g, "\n")
+        .replace(/<div[^>]*page-break[^>]*>\s*<\/div>/gi, "\n")
+        .replace(/<[^>]+>/g, "\n")
+        .replace(/^Format note:.*$/gim, "")
+        .replace(/\n(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*\n[\s\S]*$/i, "")
+        .trim();
+
+      // Split into question blocks at "Question 1", "**Question 1**", "### Question 1", or "1."
+      const blocks = cleaned
+        .split(/\n(?=(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+\b|(?:^|\n)(?:\*\*)?\d+[\.\)]\s+(?=[A-Z]))/i)
         .map(b => b.trim())
         .filter(Boolean);
 
@@ -626,9 +642,11 @@
         let choices = [];
         let explanationLines = [];
         let objectiveLines = [];
+        let markersLines = [];
         let correctLetter = null;
 
-        let section = "vignette"; // vignette | choices | explanation | objective
+        // States: vignette | choices | explanation | objective | markers
+        let section = "vignette";
 
         for (let rawLine of lines) {
           const line = rawLine.trim();
@@ -638,33 +656,35 @@
             continue;
           }
 
-          // Strip leading "Question 1:" header on the very first line
-          if (vignetteLines.length === 0 && /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s*]+$/i.test(line)) {
+          // Skip standalone "Question N" header line
+          if (vignetteLines.length === 0 && /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s*]*$/i.test(line)) {
             continue;
           }
 
-          // Detect Choice lines: A. / A) / (A) / **A.** / - A.
-          const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F])\)?[\.\):]\s*(?:\*\*)?\s*(.+)$/i);
-          if (choiceMatch && (section === "vignette" || section === "choices")) {
-            section = "choices";
-            const letter = choiceMatch[1].toUpperCase();
-            const text = choiceMatch[2].replace(/\*\*$/, "").trim();
-            choices.push(`${letter}. ${text}`);
-            continue;
-          }
-
-          // Detect Answer line: Correct Answer: B / Answer: **B**
-          const ansMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)(?:\*\*)?\s*[:\-]\s*(?:\*\*)?\(?([A-F])\)?/i);
+          // Detect Answer header: "Answer 1: D", "Answer: D", "**Correct Answer:** D"
+          const ansMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)(?:\s+\d+)?(?:\*\*)?\s*[:\-]\s*(?:\*\*)?\(?([A-F])\)?(?:\*\*)?(.*)$/i);
           if (ansMatch) {
             correctLetter = ansMatch[1].toUpperCase();
             section = "explanation";
-            const remainder = line.replace(ansMatch[0], "").replace(/^[\.\)\*:\s-]+/, "").trim();
+            const remainder = (ansMatch[2] || "").replace(/^[\.\)\*:\s-]+/, "").trim();
             if (remainder) explanationLines.push(remainder);
             continue;
           }
 
-          // Detect Educational Objective / Takeaway
-          const objMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Educational\s+Objective|Key\s+Takeaway|Bottom\s+Line|Summary)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
+          // Only parse answer choices BEFORE the Answer section starts (prevents "- A: ..." in explanations from becoming choices)
+          if (section === "vignette" || section === "choices") {
+            const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F])\)?[\.\):]\s*(?:\*\*)?\s*(.+)$/i);
+            if (choiceMatch) {
+              section = "choices";
+              const letter = choiceMatch[1].toUpperCase();
+              const text = choiceMatch[2].replace(/\*\*$/, "").trim();
+              choices.push(`${letter}. ${text}`);
+              continue;
+            }
+          }
+
+          // Detect High-yield pearl / Educational Objective
+          const objMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:High-yield\s+pearl|Educational\s+Objective|Key\s+Takeaway|Bottom\s+Line)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (objMatch) {
             section = "objective";
             const rem = objMatch[1].replace(/\*\*$/, "").trim();
@@ -672,7 +692,17 @@
             continue;
           }
 
-          // Detect Explanation header
+          // Detect Markers / Tests / Values / Gene-trigger pairs to memorize
+          const memMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:[A-Za-z–\- ]+to\s+memorize)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
+          if (memMatch) {
+            section = "markers";
+            const label = line.match(/^([^:]+):/)[1].replace(/\*/g, "").trim();
+            const rem = memMatch[1].replace(/\*\*$/, "").trim();
+            markersLines.push(`${label}: ${rem}`);
+            continue;
+          }
+
+          // Detect explicit Explanation header
           const expMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Explanation|Rationale|Discussion)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (expMatch) {
             section = "explanation";
@@ -681,11 +711,10 @@
             continue;
           }
 
-          // Append content to active section
+          // Route line to current section
           if (section === "vignette") {
             vignetteLines.push(line.replace(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item)\s*\d+[:.)\s*]+/i, ""));
           } else if (section === "choices") {
-            // Continuation of previous choice line
             if (choices.length > 0) {
               choices[choices.length - 1] += " " + line;
             }
@@ -693,6 +722,8 @@
             explanationLines.push(line);
           } else if (section === "objective") {
             objectiveLines.push(line);
+          } else if (section === "markers") {
+            markersLines.push(line);
           }
         }
 
@@ -706,11 +737,12 @@
           parsed.push({
             source: defaultSource,
             topic: defaultTopic,
-            vignette: vignetteLines.join("\n").trim(),
+            vignette: vignetteLines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
             choices,
             correctIndex,
-            explanation: explanationLines.join("\n").trim() || "No detailed explanation detected in pasted text.",
-            educationalObjective: objectiveLines.join(" ").trim()
+            explanation: explanationLines.join("\n").replace(/\n{3,}/g, "\n\n").trim() || "No detailed explanation detected.",
+            educationalObjective: objectiveLines.join(" ").trim(),
+            markersToMemorize: markersLines.join("\n").trim()
           });
         }
       }
@@ -728,6 +760,7 @@
         correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
         explanation: q.explanation || "",
         educationalObjective: q.educationalObjective || "",
+        markersToMemorize: q.markersToMemorize || "",
         selectedIndex: null,
         submitted: false,
         flagged: false,
@@ -790,23 +823,9 @@
             "E. Strong diffuse membranous CAIX positivity"
           ],
           correctIndex: 0,
-          explanation: "The clinical, morphologic, and immunophenotypic findings describe chromophobe renal cell carcinoma (eosinophilic variant), characterized by polygonal cells with perinuclear halos, raisinoid nuclei, and diffuse CK7 and CD117 (KIT) positivity with negative vimentin and CAIX. Hale colloidal iron demonstrates diffuse reticular cytoplasmic positivity.\n\n• B is incorrect: Loss of INI1 (SMARCB1) characterizes renal medullary carcinoma.\n• C is incorrect: TFE3 nuclear positivity occurs in Xp11 translocation RCC.\n• D is incorrect: Papillary architecture with foamy macrophages describes papillary RCC.\n• E is incorrect: Diffuse box-like membranous CAIX positivity is classic for clear cell RCC.",
-          educationalObjective: "Chromophobe renal cell carcinoma features perinuclear halos, raisinoid nuclei, diffuse CK7 and CD117 positivity, negative vimentin/CAIX, and diffuse cytoplasmic staining with Hale colloidal iron."
-        },
-        {
-          source: "Sample Block",
-          topic: "Forensic Pathology",
-          vignette: "A 34-year-old man is found deceased in a locked room suspended by a braided rope anchored to an overhead ceiling beam. External examination demonstrates an inverted V-shaped ligature furrow ascending toward a posterior-lateral knot point beneath the right mastoid process. Petechiae of the conjunctivae and facial congestion are absent.\n\nWhich of the following internal neck findings is most consistent with this mechanism of death?",
-          choices: [
-            "A. Transverse intimal tears of the carotid arteries (Amussat sign) without thyroid cartilage fracture",
-            "B. Comminuted cricoid cartilage fracture with extensive strap muscle hemorrhage",
-            "C. Multiple horizontal, low-lying ligature furrows encircling the entire neck",
-            "D. Extensive posterior cervical vertebral body crush fractures",
-            "E. Diffuse subendocardial hemorrhage of the right atrium"
-          ],
-          correctIndex: 0,
-          explanation: "Complete gravitational hanging typically produces an inverted V-shaped furrow rising toward the suspension point, minimal facial congestion/petechiae due to rapid bilateral carotid and jugular occlusion, and transverse intimal tears of the common carotid arteries (Amussat sign) caused by longitudinal traction.\n\n• B is incorrect: Cricoid fractures and extensive strap muscle hemorrhage are much more characteristic of manual or ligature strangulation.\n• C is incorrect: Horizontal, completely encircling furrows below the thyroid cartilage indicate ligature strangulation.\n• D is incorrect: Cervical spine fractures occur in judicial long-drop hangings rather than typical low-suspension hangings.\n• E is incorrect: Subendocardial hemorrhage (Sheehan lesion) is associated with hemorrhagic shock.",
-          educationalObjective: "Complete gravitational hanging produces an inverted V-shaped ligature furrow ascending toward the knot and longitudinal carotid traction injuries (Amussat sign), whereas ligature strangulation produces a horizontal encircling furrow."
+          explanation: "The clinical, morphologic, and immunophenotypic findings describe chromophobe renal cell carcinoma (eosinophilic variant), characterized by polygonal cells with perinuclear halos, raisinoid nuclei, and diffuse CK7 and CD117 (KIT) positivity with negative vimentin and CAIX. Hale colloidal iron demonstrates diffuse reticular cytoplasmic positivity.\n- B: Loss of INI1 (SMARCB1) characterizes renal medullary carcinoma.\n- C: TFE3 nuclear positivity occurs in Xp11 translocation RCC.\n- D: Papillary architecture with foamy macrophages describes papillary RCC.\n- E: Diffuse box-like membranous CAIX positivity is classic for clear cell RCC.",
+          educationalObjective: "Chromophobe renal cell carcinoma features perinuclear halos, raisinoid nuclei, diffuse CK7 and CD117 positivity, negative vimentin/CAIX, and diffuse cytoplasmic staining with Hale colloidal iron.",
+          markersToMemorize: "Markers to memorize: CD117 (+), CK7 (+), CAIX (-), Vimentin (-), Hale colloidal iron (+)."
         }
       ];
 
@@ -888,8 +907,13 @@
           <div style="white-space:pre-wrap;">${escapeHtml(q.explanation)}</div>
           ${q.educationalObjective ? `
             <div class="objective-box">
-              <div class="exp-section-title" style="margin-top:0;">Educational Objective</div>
+              <div class="exp-section-title" style="margin-top:0;">High-Yield Pearl / Educational Objective</div>
               <div>${escapeHtml(q.educationalObjective)}</div>
+            </div>
+          ` : ""}
+          ${q.markersToMemorize ? `
+            <div class="markers-box">
+              <div style="white-space:pre-wrap; font-size:13.5px;">${escapeHtml(q.markersToMemorize)}</div>
             </div>
           ` : ""}
         </div>
