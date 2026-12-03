@@ -32,7 +32,6 @@
       overflow: hidden;
     }
 
-    /* Top UWorld Header */
     .uw-header {
       background: var(--uw-navy);
       color: #fff;
@@ -99,14 +98,12 @@
     }
     .toolbar-btn.primary:hover { background: #1d4ed8; }
 
-    /* Main Workspace */
     .workspace {
       display: flex;
       flex: 1;
       overflow: hidden;
     }
 
-    /* Left Sidebar Question Navigator */
     .q-sidebar {
       width: 54px;
       background: #e2e8f0;
@@ -148,7 +145,6 @@
       color: #dc2626;
     }
 
-    /* Split Panes */
     .split-container {
       display: flex;
       flex: 1;
@@ -246,7 +242,6 @@
       border-top: 1px dashed var(--uw-border);
     }
 
-    /* Answer Choices */
     .choices-box {
       background: #fff;
       border: 1px solid var(--uw-border);
@@ -327,7 +322,6 @@
     .btn-submit:hover { background: var(--uw-navy-dark); }
     .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    /* Explanation Section */
     .explanation-panel {
       margin-top: 22px;
       background: #fff;
@@ -373,7 +367,6 @@
       border-radius: 0 4px 4px 0;
     }
 
-    /* Footer Navigation */
     .uw-footer {
       background: var(--uw-navy);
       color: #fff;
@@ -386,7 +379,6 @@
       flex-shrink: 0;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -522,7 +514,6 @@
 </head>
 <body>
 
-  <!-- Top UWorld Header -->
   <header class="uw-header">
     <div class="uw-header-left">
       <span class="brand-badge">PathQBank</span>
@@ -545,13 +536,11 @@
     </div>
   </header>
 
-  <!-- Main Workspace -->
   <div class="workspace">
     <aside class="q-sidebar" id="qSidebar"></aside>
     <main class="split-container" id="mainContainer"></main>
   </div>
 
-  <!-- Bottom UWorld Footer -->
   <footer class="uw-footer">
     <div>
       <span id="scoreSummary">Score: 0 / 0 (0%)</span>
@@ -562,7 +551,6 @@
     </div>
   </footer>
 
-  <!-- Paste / Import Modal -->
   <div class="modal-backdrop" id="importModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -623,7 +611,6 @@
     </div>
   </div>
 
-  <!-- Reference Lab Values Modal -->
   <div class="modal-backdrop hidden" id="labsModal">
     <div class="modal-card" style="max-width:580px;">
       <div class="modal-header">
@@ -650,7 +637,6 @@
     </div>
   </div>
 
-  <!-- Image Zoom Lightbox Modal -->
   <div class="modal-backdrop hidden" id="lightboxModal" onclick="if(event.target===this)closeLightbox()">
     <div class="modal-card" style="max-width:920px;">
       <div class="modal-header">
@@ -683,7 +669,6 @@
       const temp = document.createElement("div");
       temp.innerHTML = html;
 
-      // Remove scripts, styles, and tiny UI/spacer/icon images
       temp.querySelectorAll("script, style, noscript").forEach(el => el.remove());
       temp.querySelectorAll("img").forEach(img => {
         const w = parseInt(img.getAttribute("width") || "0", 10);
@@ -716,6 +701,10 @@
         this.appendChild(temp);
       }
     });
+
+    function normalizeWs(str) {
+      return String(str || "").replace(/\u00A0/g, " ");
+    }
 
     function resolveImageUrl(src) {
       const trimmed = (src || "").trim();
@@ -768,7 +757,6 @@
         .replace(/>/g, "&gt;");
     }
 
-    // 1. JSON Parser
     function tryParseJSON(raw) {
       const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
       const items = [];
@@ -791,15 +779,14 @@
       return items.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
     }
 
-    // 2. Flatten rich DOM into structured tokens (text, line breaks, and images)
     function extractTokensFromElement(rootEl) {
       const tokens = [];
       const blockTags = new Set(["DIV", "P", "BR", "HR", "SECTION", "ARTICLE", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "TR", "TABLE"]);
 
-      function walk(node) {
+      function walk(node, listCtx = null) {
         if (node.nodeType === Node.TEXT_NODE) {
           if (node.nodeValue) {
-            tokens.push({ type: "text", value: node.nodeValue });
+            tokens.push({ type: "text", value: normalizeWs(node.nodeValue) });
           }
           return;
         }
@@ -809,21 +796,38 @@
         if (tag === "IMG") {
           const src = resolveImageUrl(node.getAttribute("src") || "");
           if (src) {
-            const alt = (node.getAttribute("alt") || node.getAttribute("title") || "").trim();
+            const alt = normalizeWs(node.getAttribute("alt") || node.getAttribute("title") || "").trim();
             tokens.push({ type: "image", src, alt });
           }
           return;
         }
 
+        if (tag === "OL" || tag === "UL") {
+          tokens.push({ type: "newline" });
+          const children = Array.from(node.children).filter(c => c.tagName && c.tagName.toUpperCase() === "LI");
+          children.forEach((li, idx) => {
+            walk(li, { ordered: tag === "OL", index: idx + 1 });
+          });
+          tokens.push({ type: "newline" });
+          return;
+        }
+
         const isBlock = blockTags.has(tag);
         if (isBlock) tokens.push({ type: "newline" });
-        Array.from(node.childNodes).forEach(walk);
+
+        if (tag === "LI" && listCtx && listCtx.ordered) {
+          const rawLiText = normalizeWs((node.textContent || "").slice(0, 12)).trim();
+          if (!/^(?:\(?[A-F1-9]\)?[\.\):]\s*)/i.test(rawLiText)) {
+            tokens.push({ type: "text", value: `${listCtx.index}. ` });
+          }
+        }
+
+        Array.from(node.childNodes).forEach(child => walk(child, null));
         if (isBlock) tokens.push({ type: "newline" });
       }
 
-      Array.from(rootEl.childNodes).forEach(walk);
+      Array.from(rootEl.childNodes).forEach(node => walk(node, null));
 
-      // Convert tokens into lines interspersed with image tokens
       const linesAndImages = [];
       let currentLine = "";
 
@@ -851,27 +855,34 @@
       return linesAndImages;
     }
 
-    // 3. OpenEvidence, Doximity & PathologyOutlines Parser (Text + Inline Images)
     function parseRichPasteElement(pasteEl, defaultSource, defaultTopic) {
       const items = extractTokensFromElement(pasteEl);
 
-      // Group items into question blocks starting at "Question N" or numbered/lettered question lines
       const questionGroups = [];
       let activeGroup = [];
+      let seenAnswerOrRefInGroup = false;
 
       for (const entry of items) {
         if (entry.type === "line") {
-          const trimmed = entry.value.trim();
+          const trimmed = normalizeWs(entry.value).trim();
           if (/^Format note:/i.test(trimmed)) continue;
           if (/^(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*$/i.test(trimmed)) break;
 
-          const isQuestionStart =
-            /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+\b/i.test(trimmed) ||
-            (activeGroup.length === 0 && /^(?:\*\*)?\d+[\.\)]\s+(?=[A-Z])/.test(trimmed));
+          if (
+            /^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)\b/i.test(trimmed) ||
+            /^Reference\s*:/i.test(trimmed)
+          ) {
+            seenAnswerOrRefInGroup = true;
+          }
 
-          if (isQuestionStart && activeGroup.length > 0) {
+          const isExplicitQuestionHeader = /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+\b/i.test(trimmed);
+          const isNumberedRestartAfterAnswer =
+            seenAnswerOrRefInGroup && /^(?:\*\*)?\d+[\.\)]\s+\S/.test(trimmed);
+
+          if ((isExplicitQuestionHeader || isNumberedRestartAfterAnswer) && activeGroup.length > 0) {
             questionGroups.push(activeGroup);
             activeGroup = [];
+            seenAnswerOrRefInGroup = false;
           }
         }
         activeGroup.push(entry);
@@ -893,7 +904,6 @@
         let referenceTopic = "";
         let correctLetter = null;
 
-        // States: vignette | choices | explanation | objective | markers
         let section = "vignette";
 
         for (const entry of group) {
@@ -907,7 +917,7 @@
             continue;
           }
 
-          const line = entry.value.trim();
+          const line = normalizeWs(entry.value).trim();
 
           if (/^Comment\s+Here$/i.test(line)) {
             continue;
@@ -929,7 +939,7 @@
             continue;
           }
 
-          if (vignetteLines.length === 0 && /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s*]*$/i.test(line)) {
+          if (vignetteLines.length === 0 && /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s-]*$/i.test(line)) {
             continue;
           }
 
@@ -985,7 +995,7 @@
           }
 
           if (section === "vignette") {
-            vignetteLines.push(line.replace(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item)\s*\d+[:.)\s*]+/i, ""));
+            vignetteLines.push(line.replace(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item)\s*\d+[:.)\s-]+/i, ""));
           } else if (section === "choices") {
             if (choices.length > 0) {
               choices[choices.length - 1] += " " + line;
@@ -999,7 +1009,8 @@
           }
         }
 
-        if (vignetteLines.length > 0 && choices.length >= 2) {
+        const cleanVignette = vignetteLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+        if ((cleanVignette || vignetteImages.length > 0) && choices.length >= 2) {
           const joinedExp = explanationLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 
           if (!correctLetter && joinedExp) {
@@ -1023,7 +1034,7 @@
           parsed.push({
             source: defaultSource,
             topic: resolvedTopic,
-            vignette: vignetteLines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+            vignette: cleanVignette || "See image below.",
             vignetteImages,
             choices,
             correctIndex,
@@ -1072,7 +1083,7 @@
 
     function handleImport(append) {
       const pasteEl = document.getElementById("pasteInput");
-      const rawText = (pasteEl.innerText || "").trim();
+      const rawText = normalizeWs(pasteEl.innerText || "").trim();
       const statusEl = document.getElementById("importStatus");
       statusEl.textContent = "";
 
@@ -1090,7 +1101,10 @@
       }
 
       if (extracted.length === 0) {
-        statusEl.textContent = "Could not detect questions with choices. Check formatting and try again.";
+        const qCount = (rawText.match(/\bQuestion\s*\d+\b/gi) || []).length;
+        statusEl.textContent = qCount > 0
+          ? `Detected ${qCount} "Question" header(s), but could not match at least 2 choices (1.–5. or A–E) per item.`
+          : "Could not detect questions with choices. Check formatting and try again.";
         return;
       }
 
@@ -1142,26 +1156,25 @@
     function loadSampleQuestions() {
       const sample = [
         {
-          source: "Sample Block",
-          topic: "Renal Cell Carcinoma IHC",
-          vignette: "A 58-year-old man undergoes partial nephrectomy for a well-circumscribed, mahogany-brown 3.2 cm cortical renal mass. Histologic sections reveal nests and sheets of large polygonal cells with abundant eosinophilic cytoplasm, prominent perinuclear halos, and irregular 'raisinoid' nuclei with binucleation. Immunohistochemistry is diffusely positive for CD117 (KIT) and CK7, while negative for vimentin and carbonic anhydrase IX (CAIX).\n\nWhich of the following additional findings is most characteristic of this neoplasm?",
+          source: "PathologyOutlines",
+          topic: "Ancillary investigations",
+          vignette: "A 65 year old alcoholic man is found dead on the sidewalk. At autopsy, a purulent abscess is identified in his right middle lung lobe and sterile cultures of the lung are taken. The cultures grow Klebsiella pneumoniae and the histological exam of the lungs is significant for acute pneumonia. Toxicology did not detect drugs of abuse. No other significant natural disease is identified. What is the cause of death?",
           vignetteImages: [],
           choices: [
-            "A. Diffuse cytoplasmic staining with Hale colloidal iron",
-            "B. Loss of nuclear INI1 (SMARCB1) expression",
-            "C. TFE3 nuclear immunoreactivity due to Xp11.2 translocation",
-            "D. Diffuse papillary architecture with foamy macrophages",
-            "E. Strong diffuse membranous CAIX positivity"
+            "A. Acute alcohol intoxication",
+            "B. Acute on chronic alcoholism",
+            "C. Acute pneumonia",
+            "D. Chronic alcoholism"
           ],
-          correctIndex: 0,
-          explanation: "The clinical, morphologic, and immunophenotypic findings describe chromophobe renal cell carcinoma (eosinophilic variant), characterized by polygonal cells with perinuclear halos, raisinoid nuclei, and diffuse CK7 and CD117 (KIT) positivity with negative vimentin and CAIX. Hale colloidal iron demonstrates diffuse reticular cytoplasmic positivity.\n- B: Loss of INI1 (SMARCB1) characterizes renal medullary carcinoma.\n- C: TFE3 nuclear positivity occurs in Xp11 translocation RCC.\n- D: Papillary architecture with foamy macrophages describes papillary RCC.\n- E: Diffuse box-like membranous CAIX positivity is classic for clear cell RCC.",
+          correctIndex: 2,
+          explanation: "C. Acute pneumonia",
           explanationImages: [],
-          educationalObjective: "Chromophobe renal cell carcinoma features perinuclear halos, raisinoid nuclei, diffuse CK7 and CD117 positivity, negative vimentin/CAIX, and diffuse cytoplasmic staining with Hale colloidal iron.",
-          markersToMemorize: "Markers to memorize: CD117 (+), CK7 (+), CAIX (-), Vimentin (-), Hale colloidal iron (+)."
+          educationalObjective: "",
+          markersToMemorize: ""
         }
       ];
 
-      questions = hydrateQuestions(sample, "Sample Block", "Pathology Review");
+      questions = hydrateQuestions(sample, "PathologyOutlines", "Ancillary investigations");
       currentIndex = 0;
       secondsElapsed = 0;
       startTimer();
