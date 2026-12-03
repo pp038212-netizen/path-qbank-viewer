@@ -187,13 +187,55 @@
 
     .vignette-text {
       white-space: pre-wrap;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .vignette-text mark {
       background: var(--uw-highlight);
       padding: 0 2px;
       border-radius: 2px;
+    }
+
+    .q-media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .q-media-card {
+      border: 1px solid var(--uw-border);
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .q-media-img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      cursor: zoom-in;
+      background: #fff;
+      margin: 0 auto;
+    }
+
+    .q-media-caption {
+      font-size: 12px;
+      color: var(--uw-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .q-media-error {
+      font-size: 12.5px;
+      color: var(--uw-red);
+      background: var(--uw-red-bg);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-top: 6px;
     }
 
     .highlight-hint {
@@ -401,7 +443,7 @@
       margin-bottom: 4px;
     }
 
-    input[type="text"], select, textarea {
+    input[type="text"], select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
@@ -409,10 +451,32 @@
       font-size: 13.5px;
       font-family: inherit;
     }
-    textarea {
+
+    .rich-paste-box {
+      width: 100%;
+      min-height: 240px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12.5px;
-      resize: vertical;
+      line-height: 1.5;
+      background: #fff;
+      white-space: pre-wrap;
+    }
+    .rich-paste-box:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+    }
+    .rich-paste-box img {
+      max-width: 180px;
+      max-height: 120px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin: 4px 6px 4px 0;
     }
 
     .btn-action {
@@ -439,6 +503,14 @@
       font-size: 12.5px;
       color: var(--uw-muted);
       line-height: 1.5;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
     }
 
     @media (max-width: 820px) {
@@ -494,7 +566,7 @@
   <div class="modal-backdrop" id="importModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Paste OpenEvidence / Doximity Questions</h2>
+        <h2>Paste PathologyOutlines / OpenEvidence / Doximity Questions</h2>
         <button class="toolbar-btn" onclick="closeImportModal()">✕ Close</button>
       </div>
       <div class="modal-body">
@@ -503,25 +575,30 @@
           <div>
             <label class="field-label">Source Label</label>
             <select id="sourceSelect">
+              <option value="PathologyOutlines">PathologyOutlines</option>
               <option value="OpenEvidence">OpenEvidence</option>
               <option value="Doximity">Doximity</option>
-              <option value="OpenEvidence + Doximity">OpenEvidence + Doximity</option>
               <option value="Custom QBank">Custom QBank</option>
             </select>
           </div>
           <div>
             <label class="field-label">Block Topic / Tag (Optional)</label>
-            <input type="text" id="topicInput" placeholder="e.g., Forensic Pathology, Renal Tumors, Soft Tissue" />
+            <input type="text" id="topicInput" placeholder="Leave blank to auto-use Reference: tag when present" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Paste Raw Output from OpenEvidence or Doximity Below</label>
-          <textarea id="pasteInput" rows="12" placeholder="Paste the full OpenEvidence or Doximity output directly here..."></textarea>
+          <label class="field-label">Highlight &amp; Copy Directly from Webpage (Preserves Inline Images)</label>
+          <div
+            id="pasteInput"
+            class="rich-paste-box"
+            contenteditable="true"
+            data-placeholder="Highlight and copy directly from PathologyOutlines (including inline images), OpenEvidence, or Doximity, then paste here..."
+          ></div>
         </div>
 
         <div class="format-hint">
-          <strong>Supported Formats:</strong> Automatically handles OpenEvidence Dotflow outputs (with <code>Question N</code>, <code>&lt;div style="page-break-after: always;"&gt;&lt;/div&gt;</code>, <code>Answer N: X</code>, distractor bullets <code>- A: ...</code>, <code>High-yield pearl:</code>, and trailing <code>Answer Key</code>) as well as standard Doximity Q&amp;A and JSON arrays.
+          <strong>Supported Formats &amp; Inline Images:</strong> Highlights from <strong>PathologyOutlines</strong> (<code>Question N</code>, <code>1.–5.</code> options, <code>Answer N</code> + <code>C. ...</code>, <code>Comment Here</code>, <code>Reference: ...</code>) and <strong>OpenEvidence / Doximity</strong> are parsed automatically. Relative image paths from PathologyOutlines are resolved to <code>https://www.pathologyoutlines.com/</code> and rendered inline.
         </div>
 
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -532,8 +609,11 @@
             <button class="btn-action btn-secondary" onclick="handleImport(true)">
               Append to Current Block
             </button>
+            <button class="btn-action btn-secondary" onclick="clearPasteBox()">
+              Clear Box
+            </button>
             <button class="btn-action btn-secondary" onclick="loadSampleQuestions()">
-              Load 2 Sample Questions
+              Load Sample Question
             </button>
           </div>
           <span id="importStatus" style="color:var(--uw-red); font-size:12.5px; font-weight:600;"></span>
@@ -570,11 +650,93 @@
     </div>
   </div>
 
+  <!-- Image Zoom Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="lightboxModal" onclick="if(event.target===this)closeLightbox()">
+    <div class="modal-card" style="max-width:920px;">
+      <div class="modal-header">
+        <h2 id="lightboxTitle">Image Preview</h2>
+        <button class="toolbar-btn" onclick="closeLightbox()">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <img id="lightboxImg" class="lightbox-img" alt="Zoomed pathology image" referrerpolicy="no-referrer" />
+        <div id="lightboxCaption" style="font-size:13px; color:var(--uw-muted); text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"];
     let questions = [];
     let currentIndex = 0;
     let secondsElapsed = 0;
     let timerInterval = null;
+
+    document.addEventListener("mouseup", highlightSelection);
+
+    document.getElementById("pasteInput").addEventListener("paste", function (e) {
+      const clipboard = e.clipboardData;
+      if (!clipboard) return;
+      const html = clipboard.getData("text/html");
+      if (!html) return;
+
+      e.preventDefault();
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+
+      // Remove scripts, styles, and tiny UI/spacer/icon images
+      temp.querySelectorAll("script, style, noscript").forEach(el => el.remove());
+      temp.querySelectorAll("img").forEach(img => {
+        const w = parseInt(img.getAttribute("width") || "0", 10);
+        const h = parseInt(img.getAttribute("height") || "0", 10);
+        if ((w > 0 && w < 24) || (h > 0 && h < 24)) {
+          img.remove();
+          return;
+        }
+        const rawSrc = img.getAttribute("src") || "";
+        const resolved = resolveImageUrl(rawSrc);
+        if (!resolved) {
+          img.remove();
+          return;
+        }
+        img.setAttribute("src", resolved);
+        img.setAttribute("referrerpolicy", "no-referrer");
+      });
+
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        const frag = document.createDocumentFragment();
+        Array.from(temp.childNodes).forEach(node => frag.appendChild(node));
+        range.insertNode(frag);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } else {
+        this.appendChild(temp);
+      }
+    });
+
+    function resolveImageUrl(src) {
+      const trimmed = (src || "").trim();
+      if (!trimmed || trimmed.startsWith("file:")) return "";
+      if (/^(https?:|data:image\/)/i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith("//")) return "https:" + trimmed;
+      try {
+        return new URL(trimmed, "https://www.pathologyoutlines.com/").href;
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function normalizeChoiceLetter(token) {
+      if (!token) return null;
+      const upper = token.toUpperCase();
+      if (CHOICE_LETTERS.includes(upper)) return upper;
+      const num = parseInt(token, 10);
+      if (num >= 1 && num <= CHOICE_LETTERS.length) return CHOICE_LETTERS[num - 1];
+      return null;
+    }
 
     function openImportModal() {
       document.getElementById("importStatus").textContent = "";
@@ -583,8 +745,20 @@
     function closeImportModal() {
       document.getElementById("importModal").classList.add("hidden");
     }
+    function clearPasteBox() {
+      document.getElementById("pasteInput").innerHTML = "";
+    }
     function openLabsModal() {
       document.getElementById("labsModal").classList.remove("hidden");
+    }
+    function openLightbox(src, caption) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxCaption").textContent = caption || "";
+      document.getElementById("lightboxModal").classList.remove("hidden");
+    }
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.add("hidden");
+      document.getElementById("lightboxImg").src = "";
     }
 
     function escapeHtml(str) {
@@ -617,73 +791,174 @@
       return items.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
     }
 
-    // 2. OpenEvidence & Doximity Natural-Text Parser
-    function parseNaturalText(raw, defaultSource, defaultTopic) {
-      // Remove HTML page-break divs, leading format notes, and trailing Answer Key section
-      let cleaned = raw
-        .replace(/\r\n/g, "\n")
-        .replace(/<div[^>]*page-break[^>]*>\s*<\/div>/gi, "\n")
-        .replace(/<[^>]+>/g, "\n")
-        .replace(/^Format note:.*$/gim, "")
-        .replace(/\n(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*\n[\s\S]*$/i, "")
-        .trim();
+    // 2. Flatten rich DOM into structured tokens (text, line breaks, and images)
+    function extractTokensFromElement(rootEl) {
+      const tokens = [];
+      const blockTags = new Set(["DIV", "P", "BR", "HR", "SECTION", "ARTICLE", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "TR", "TABLE"]);
 
-      // Split into question blocks at "Question 1", "**Question 1**", "### Question 1", or "1."
-      const blocks = cleaned
-        .split(/\n(?=(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+\b|(?:^|\n)(?:\*\*)?\d+[\.\)]\s+(?=[A-Z]))/i)
-        .map(b => b.trim())
-        .filter(Boolean);
+      function walk(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (node.nodeValue) {
+            tokens.push({ type: "text", value: node.nodeValue });
+          }
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const tag = node.tagName.toUpperCase();
+        if (tag === "IMG") {
+          const src = resolveImageUrl(node.getAttribute("src") || "");
+          if (src) {
+            const alt = (node.getAttribute("alt") || node.getAttribute("title") || "").trim();
+            tokens.push({ type: "image", src, alt });
+          }
+          return;
+        }
+
+        const isBlock = blockTags.has(tag);
+        if (isBlock) tokens.push({ type: "newline" });
+        Array.from(node.childNodes).forEach(walk);
+        if (isBlock) tokens.push({ type: "newline" });
+      }
+
+      Array.from(rootEl.childNodes).forEach(walk);
+
+      // Convert tokens into lines interspersed with image tokens
+      const linesAndImages = [];
+      let currentLine = "";
+
+      for (const tok of tokens) {
+        if (tok.type === "text") {
+          currentLine += tok.value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        } else if (tok.type === "newline") {
+          const parts = currentLine.split("\n");
+          for (let i = 0; i < parts.length - 1; i++) {
+            linesAndImages.push({ type: "line", value: parts[i] });
+          }
+          currentLine = parts[parts.length - 1];
+        } else if (tok.type === "image") {
+          if (currentLine.trim()) {
+            linesAndImages.push({ type: "line", value: currentLine });
+            currentLine = "";
+          }
+          linesAndImages.push({ type: "image", src: tok.src, alt: tok.alt });
+        }
+      }
+      if (currentLine.trim()) {
+        linesAndImages.push({ type: "line", value: currentLine });
+      }
+
+      return linesAndImages;
+    }
+
+    // 3. OpenEvidence, Doximity & PathologyOutlines Parser (Text + Inline Images)
+    function parseRichPasteElement(pasteEl, defaultSource, defaultTopic) {
+      const items = extractTokensFromElement(pasteEl);
+
+      // Group items into question blocks starting at "Question N" or numbered/lettered question lines
+      const questionGroups = [];
+      let activeGroup = [];
+
+      for (const entry of items) {
+        if (entry.type === "line") {
+          const trimmed = entry.value.trim();
+          if (/^Format note:/i.test(trimmed)) continue;
+          if (/^(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*$/i.test(trimmed)) break;
+
+          const isQuestionStart =
+            /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+\b/i.test(trimmed) ||
+            (activeGroup.length === 0 && /^(?:\*\*)?\d+[\.\)]\s+(?=[A-Z])/.test(trimmed));
+
+          if (isQuestionStart && activeGroup.length > 0) {
+            questionGroups.push(activeGroup);
+            activeGroup = [];
+          }
+        }
+        activeGroup.push(entry);
+      }
+      if (activeGroup.length > 0) {
+        questionGroups.push(activeGroup);
+      }
 
       const parsed = [];
 
-      for (const block of blocks) {
-        const lines = block.split("\n");
+      for (const group of questionGroups) {
         let vignetteLines = [];
+        let vignetteImages = [];
         let choices = [];
         let explanationLines = [];
+        let explanationImages = [];
         let objectiveLines = [];
         let markersLines = [];
+        let referenceTopic = "";
         let correctLetter = null;
 
         // States: vignette | choices | explanation | objective | markers
         let section = "vignette";
 
-        for (let rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line) {
-            if (section === "vignette" && vignetteLines.length) vignetteLines.push("");
-            if (section === "explanation" && explanationLines.length) explanationLines.push("");
+        for (const entry of group) {
+          if (entry.type === "image") {
+            const imgObj = { src: entry.src, alt: entry.alt || "PathologyOutlines image" };
+            if (section === "explanation" || section === "objective" || section === "markers") {
+              explanationImages.push(imgObj);
+            } else {
+              vignetteImages.push(imgObj);
+            }
             continue;
           }
 
-          // Skip standalone "Question N" header line
+          const line = entry.value.trim();
+
+          if (/^Comment\s+Here$/i.test(line)) {
+            continue;
+          }
+
+          const refMatch = line.match(/^Reference\s*:\s*(.+)$/i);
+          if (refMatch) {
+            referenceTopic = refMatch[1].trim();
+            continue;
+          }
+
+          if (!line) {
+            if (section === "vignette" && vignetteLines.length && vignetteLines[vignetteLines.length - 1] !== "") {
+              vignetteLines.push("");
+            }
+            if (section === "explanation" && explanationLines.length && explanationLines[explanationLines.length - 1] !== "") {
+              explanationLines.push("");
+            }
+            continue;
+          }
+
           if (vignetteLines.length === 0 && /^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item|Q)\s*\d+[:.)\s*]*$/i.test(line)) {
             continue;
           }
 
-          // Detect Answer header: "Answer 1: D", "Answer: D", "**Correct Answer:** D"
-          const ansMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)(?:\s+\d+)?(?:\*\*)?\s*[:\-]\s*(?:\*\*)?\(?([A-F])\)?(?:\*\*)?(.*)$/i);
+          const ansMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)(?:\s+\d+)?(?:\*\*)?\s*[:\-]?\s*(.*)$/i);
           if (ansMatch) {
-            correctLetter = ansMatch[1].toUpperCase();
             section = "explanation";
-            const remainder = (ansMatch[2] || "").replace(/^[\.\)\*:\s-]+/, "").trim();
-            if (remainder) explanationLines.push(remainder);
+            const tail = (ansMatch[1] || "").trim();
+            const letterInTail = tail.match(/^(?:\*\*)?\(?([A-F1-6])\)?[\.\):]?(?:\*\*)?\s*(.*)$/i);
+            if (letterInTail) {
+              correctLetter = normalizeChoiceLetter(letterInTail[1]);
+              const rem = (letterInTail[2] || "").trim();
+              if (rem) explanationLines.push(`${correctLetter ? correctLetter + ". " : ""}${rem}`);
+            } else if (tail) {
+              explanationLines.push(tail);
+            }
             continue;
           }
 
-          // Only parse answer choices BEFORE the Answer section starts (prevents "- A: ..." in explanations from becoming choices)
           if (section === "vignette" || section === "choices") {
-            const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F])\)?[\.\):]\s*(?:\*\*)?\s*(.+)$/i);
+            const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):]\s*(?:\*\*)?\s*(.+)$/i);
             if (choiceMatch) {
               section = "choices";
-              const letter = choiceMatch[1].toUpperCase();
+              const letter = normalizeChoiceLetter(choiceMatch[1]) || choiceMatch[1].toUpperCase();
               const text = choiceMatch[2].replace(/\*\*$/, "").trim();
               choices.push(`${letter}. ${text}`);
               continue;
             }
           }
 
-          // Detect High-yield pearl / Educational Objective
           const objMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:High-yield\s+pearl|Educational\s+Objective|Key\s+Takeaway|Bottom\s+Line)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (objMatch) {
             section = "objective";
@@ -692,17 +967,15 @@
             continue;
           }
 
-          // Detect Markers / Tests / Values / Gene-trigger pairs to memorize
-          const memMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:[A-Za-z–\- ]+to\s+memorize)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
+          const memMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?([A-Za-z–\- ]+to\s+memorize)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (memMatch) {
             section = "markers";
-            const label = line.match(/^([^:]+):/)[1].replace(/\*/g, "").trim();
-            const rem = memMatch[1].replace(/\*\*$/, "").trim();
-            markersLines.push(`${label}: ${rem}`);
+            const label = memMatch[1].replace(/\*/g, "").trim();
+            const rem = memMatch[2].replace(/\*\*$/, "").trim();
+            markersLines.push(rem ? `${label}: ${rem}` : label);
             continue;
           }
 
-          // Detect explicit Explanation header
           const expMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Explanation|Rationale|Discussion)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (expMatch) {
             section = "explanation";
@@ -711,7 +984,6 @@
             continue;
           }
 
-          // Route line to current section
           if (section === "vignette") {
             vignetteLines.push(line.replace(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item)\s*\d+[:.)\s*]+/i, ""));
           } else if (section === "choices") {
@@ -728,19 +1000,35 @@
         }
 
         if (vignetteLines.length > 0 && choices.length >= 2) {
+          const joinedExp = explanationLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+
+          if (!correctLetter && joinedExp) {
+            const firstToken = joinedExp.match(/^(?:The\s+(?:correct\s+)?answer\s+is\s+)?\(?([A-F1-6])\)?[\.\):]/i);
+            if (firstToken) {
+              correctLetter = normalizeChoiceLetter(firstToken[1]);
+            }
+          }
+
           let correctIndex = 0;
           if (correctLetter) {
             const idx = choices.findIndex(c => c.startsWith(correctLetter + "."));
             if (idx !== -1) correctIndex = idx;
           }
 
+          const resolvedTopic =
+            defaultTopic && defaultTopic !== "Pathology Review"
+              ? defaultTopic
+              : (referenceTopic || defaultTopic || "Pathology Review");
+
           parsed.push({
             source: defaultSource,
-            topic: defaultTopic,
+            topic: resolvedTopic,
             vignette: vignetteLines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+            vignetteImages,
             choices,
             correctIndex,
-            explanation: explanationLines.join("\n").replace(/\n{3,}/g, "\n\n").trim() || "No detailed explanation detected.",
+            explanation: joinedExp || "No detailed explanation detected.",
+            explanationImages,
             educationalObjective: objectiveLines.join(" ").trim(),
             markersToMemorize: markersLines.join("\n").trim()
           });
@@ -751,43 +1039,58 @@
     }
 
     function hydrateQuestions(rawItems, defaultSource, defaultTopic) {
-      return rawItems.map(q => ({
-        source: q.source || defaultSource,
-        topic: q.topic || defaultTopic,
-        vignette: q.vignette,
-        vignetteHtml: escapeHtml(q.vignette),
-        choices: q.choices,
-        correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
-        explanation: q.explanation || "",
-        educationalObjective: q.educationalObjective || "",
-        markersToMemorize: q.markersToMemorize || "",
-        selectedIndex: null,
-        submitted: false,
-        flagged: false,
-        struck: new Set()
-      }));
+      return rawItems.map(q => {
+        const normalizedChoices = (q.choices || []).map((choice, idx) => {
+          const trimmed = String(choice).trim();
+          const numPrefix = trimmed.match(/^([1-6])[\.\)]\s*(.+)$/);
+          if (numPrefix) {
+            const letter = normalizeChoiceLetter(numPrefix[1]) || CHOICE_LETTERS[idx] || String(idx + 1);
+            return `${letter}. ${numPrefix[2].trim()}`;
+          }
+          return trimmed;
+        });
+
+        return {
+          source: q.source || defaultSource,
+          topic: q.topic || defaultTopic,
+          vignette: q.vignette,
+          vignetteHtml: escapeHtml(q.vignette),
+          vignetteImages: Array.isArray(q.vignetteImages) ? q.vignetteImages : [],
+          choices: normalizedChoices,
+          correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
+          explanation: q.explanation || "",
+          explanationImages: Array.isArray(q.explanationImages) ? q.explanationImages : [],
+          educationalObjective: q.educationalObjective || "",
+          markersToMemorize: q.markersToMemorize || "",
+          selectedIndex: null,
+          submitted: false,
+          flagged: false,
+          struck: new Set(Array.isArray(q.struck) ? q.struck : [])
+        };
+      });
     }
 
     function handleImport(append) {
-      const raw = document.getElementById("pasteInput").value.trim();
+      const pasteEl = document.getElementById("pasteInput");
+      const rawText = (pasteEl.innerText || "").trim();
       const statusEl = document.getElementById("importStatus");
       statusEl.textContent = "";
 
-      if (!raw) {
-        statusEl.textContent = "Paste your OpenEvidence or Doximity text first.";
+      if (!rawText && pasteEl.querySelectorAll("img").length === 0) {
+        statusEl.textContent = "Paste your PathologyOutlines, OpenEvidence, or Doximity questions first.";
         return;
       }
 
       const defaultSource = document.getElementById("sourceSelect").value;
       const defaultTopic = document.getElementById("topicInput").value.trim() || "Pathology Review";
 
-      let extracted = tryParseJSON(raw);
+      let extracted = tryParseJSON(rawText);
       if (extracted.length === 0) {
-        extracted = parseNaturalText(raw, defaultSource, defaultTopic);
+        extracted = parseRichPasteElement(pasteEl, defaultSource, defaultTopic);
       }
 
       if (extracted.length === 0) {
-        statusEl.textContent = "Could not detect questions with A–E choices. Check formatting and try again.";
+        statusEl.textContent = "Could not detect questions with choices. Check formatting and try again.";
         return;
       }
 
@@ -804,9 +1107,36 @@
       }
 
       startTimer();
-      document.getElementById("pasteInput").value = "";
+      pasteEl.innerHTML = "";
       closeImportModal();
       renderAll();
+    }
+
+    function renderImagesHtml(images, labelPrefix) {
+      if (!Array.isArray(images) || images.length === 0) return "";
+      return `
+        <div class="q-media-list">
+          ${images.map((img, i) => {
+            const safeSrc = escapeHtml(img.src);
+            const safeAlt = escapeHtml(img.alt || `${labelPrefix} ${i + 1}`);
+            return `
+              <div class="q-media-card">
+                <img
+                  class="q-media-img"
+                  src="${safeSrc}"
+                  alt="${safeAlt}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onclick="openLightbox('${safeSrc}', '${safeAlt}')"
+                  onerror="this.style.display='none'; this.nextElementSibling.nextElementSibling.classList.remove('hidden');"
+                />
+                <div class="q-media-caption">${safeAlt} (click to zoom)</div>
+                <div class="q-media-error hidden">Image could not be loaded directly from the source site (hotlinking or access restriction).</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     function loadSampleQuestions() {
@@ -815,6 +1145,7 @@
           source: "Sample Block",
           topic: "Renal Cell Carcinoma IHC",
           vignette: "A 58-year-old man undergoes partial nephrectomy for a well-circumscribed, mahogany-brown 3.2 cm cortical renal mass. Histologic sections reveal nests and sheets of large polygonal cells with abundant eosinophilic cytoplasm, prominent perinuclear halos, and irregular 'raisinoid' nuclei with binucleation. Immunohistochemistry is diffusely positive for CD117 (KIT) and CK7, while negative for vimentin and carbonic anhydrase IX (CAIX).\n\nWhich of the following additional findings is most characteristic of this neoplasm?",
+          vignetteImages: [],
           choices: [
             "A. Diffuse cytoplasmic staining with Hale colloidal iron",
             "B. Loss of nuclear INI1 (SMARCB1) expression",
@@ -824,6 +1155,7 @@
           ],
           correctIndex: 0,
           explanation: "The clinical, morphologic, and immunophenotypic findings describe chromophobe renal cell carcinoma (eosinophilic variant), characterized by polygonal cells with perinuclear halos, raisinoid nuclei, and diffuse CK7 and CD117 (KIT) positivity with negative vimentin and CAIX. Hale colloidal iron demonstrates diffuse reticular cytoplasmic positivity.\n- B: Loss of INI1 (SMARCB1) characterizes renal medullary carcinoma.\n- C: TFE3 nuclear positivity occurs in Xp11 translocation RCC.\n- D: Papillary architecture with foamy macrophages describes papillary RCC.\n- E: Diffuse box-like membranous CAIX positivity is classic for clear cell RCC.",
+          explanationImages: [],
           educationalObjective: "Chromophobe renal cell carcinoma features perinuclear halos, raisinoid nuclei, diffuse CK7 and CD117 positivity, negative vimentin/CAIX, and diffuse cytoplasmic staining with Hale colloidal iron.",
           markersToMemorize: "Markers to memorize: CD117 (+), CK7 (+), CAIX (-), Vimentin (-), Hale colloidal iron (+)."
         }
@@ -905,6 +1237,7 @@
           </div>
           <div class="exp-section-title">Explanation</div>
           <div style="white-space:pre-wrap;">${escapeHtml(q.explanation)}</div>
+          ${renderImagesHtml(q.explanationImages, "Explanation Image")}
           ${q.educationalObjective ? `
             <div class="objective-box">
               <div class="exp-section-title" style="margin-top:0;">High-Yield Pearl / Educational Objective</div>
@@ -920,10 +1253,11 @@
       ` : "";
 
       container.innerHTML = `
-        <section class="pane pane-left" id="vignettePane" onmouseup="highlightSelection()">
+        <section class="pane pane-left" id="vignettePane">
           <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)}</span>
           <div class="vignette-text" id="vignetteContent">${q.vignetteHtml}</div>
-          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow.</div>
+          ${renderImagesHtml(q.vignetteImages, "Vignette Image")}
+          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow. Click any image to zoom.</div>
         </section>
 
         <section class="pane pane-right">
@@ -993,18 +1327,46 @@
     }
 
     function highlightSelection() {
+      if (questions.length === 0) return;
       const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) return;
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
       const container = document.getElementById("vignetteContent");
       if (!container || !container.contains(sel.anchorNode) || !container.contains(sel.focusNode)) return;
 
-      try {
-        const range = sel.getRangeAt(0);
+      const range = sel.getRangeAt(0);
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parentMark = node.parentElement && node.parentElement.closest("mark");
+          if (parentMark) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let current;
+      while ((current = walker.nextNode())) {
+        if (range.intersectsNode(current)) textNodes.push(current);
+      }
+
+      if (textNodes.length === 0) return;
+
+      textNodes.forEach(node => {
+        let startOffset = 0;
+        let endOffset = node.nodeValue.length;
+        if (node === range.startContainer) startOffset = range.startOffset;
+        if (node === range.endContainer) endOffset = range.endOffset;
+        if (endOffset <= startOffset) return;
+
+        const targetRange = document.createRange();
+        targetRange.setStart(node, startOffset);
+        targetRange.setEnd(node, endOffset);
         const mark = document.createElement("mark");
-        range.surroundContents(mark);
-        sel.removeAllRanges();
-        questions[currentIndex].vignetteHtml = container.innerHTML;
-      } catch (e) {}
+        targetRange.surroundContents(mark);
+      });
+
+      sel.removeAllRanges();
+      questions[currentIndex].vignetteHtml = container.innerHTML;
     }
 
     function clearHighlights() {
@@ -1016,7 +1378,10 @@
 
     function exportSessionJSON() {
       if (questions.length === 0) return;
-      const cleanExport = questions.map(({ vignetteHtml, struck, ...rest }) => rest);
+      const cleanExport = questions.map(({ vignetteHtml, struck, ...rest }) => ({
+        ...rest,
+        struck: Array.from(struck || [])
+      }));
       const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
