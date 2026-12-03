@@ -781,7 +781,10 @@
 
     function extractTokensFromElement(rootEl) {
       const tokens = [];
-      const blockTags = new Set(["DIV", "P", "BR", "HR", "SECTION", "ARTICLE", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "TR", "TABLE"]);
+      const blockTags = new Set([
+        "DIV", "P", "BR", "HR", "SECTION", "ARTICLE",
+        "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "TR", "TABLE"
+      ]);
 
       function walk(node, listCtx = null) {
         if (node.nodeType === Node.TEXT_NODE) {
@@ -804,8 +807,8 @@
 
         if (tag === "OL" || tag === "UL") {
           tokens.push({ type: "newline" });
-          const children = Array.from(node.children).filter(c => c.tagName && c.tagName.toUpperCase() === "LI");
-          children.forEach((li, idx) => {
+          const items = Array.from(node.children).filter(c => c.tagName && c.tagName.toUpperCase() === "LI");
+          items.forEach((li, idx) => {
             walk(li, { ordered: tag === "OL", index: idx + 1 });
           });
           tokens.push({ type: "newline" });
@@ -816,8 +819,8 @@
         if (isBlock) tokens.push({ type: "newline" });
 
         if (tag === "LI" && listCtx && listCtx.ordered) {
-          const rawLiText = normalizeWs((node.textContent || "").slice(0, 12)).trim();
-          if (!/^(?:\(?[A-F1-9]\)?[\.\):]\s*)/i.test(rawLiText)) {
+          const prefixSample = normalizeWs((node.textContent || "").slice(0, 12)).trim();
+          if (!/^(?:\(?[A-F1-9]\)?[\.\):])/i.test(prefixSample)) {
             tokens.push({ type: "text", value: `${listCtx.index}. ` });
           }
         }
@@ -828,7 +831,7 @@
 
       Array.from(rootEl.childNodes).forEach(node => walk(node, null));
 
-      const linesAndImages = [];
+      const rawLines = [];
       let currentLine = "";
 
       for (const tok of tokens) {
@@ -837,22 +840,57 @@
         } else if (tok.type === "newline") {
           const parts = currentLine.split("\n");
           for (let i = 0; i < parts.length - 1; i++) {
-            linesAndImages.push({ type: "line", value: parts[i] });
+            rawLines.push({ type: "line", value: parts[i] });
           }
           currentLine = parts[parts.length - 1];
         } else if (tok.type === "image") {
           if (currentLine.trim()) {
-            linesAndImages.push({ type: "line", value: currentLine });
+            rawLines.push({ type: "line", value: currentLine });
             currentLine = "";
           }
-          linesAndImages.push({ type: "image", src: tok.src, alt: tok.alt });
+          rawLines.push({ type: "image", src: tok.src, alt: tok.alt });
         }
       }
       if (currentLine.trim()) {
-        linesAndImages.push({ type: "line", value: currentLine });
+        rawLines.push({ type: "line", value: currentLine });
       }
 
-      return linesAndImages;
+      // Merge standalone choice markers like "1." on one line with the choice text on the next line
+      const merged = [];
+      let pendingMarker = null;
+
+      for (const item of rawLines) {
+        if (item.type === "image") {
+          if (pendingMarker) {
+            merged.push({ type: "line", value: pendingMarker });
+            pendingMarker = null;
+          }
+          merged.push(item);
+          continue;
+        }
+
+        const trimmed = normalizeWs(item.value).trim();
+        if (!trimmed) continue;
+
+        const markerOnly = trimmed.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):](?:\*\*)?$/i);
+        if (markerOnly) {
+          pendingMarker = `${markerOnly[1]}. `;
+          continue;
+        }
+
+        if (pendingMarker) {
+          merged.push({ type: "line", value: `${pendingMarker}${trimmed}` });
+          pendingMarker = null;
+        } else {
+          merged.push({ type: "line", value: trimmed });
+        }
+      }
+
+      if (pendingMarker) {
+        merged.push({ type: "line", value: pendingMarker });
+      }
+
+      return merged;
     }
 
     function parseRichPasteElement(pasteEl, defaultSource, defaultTopic) {
@@ -959,8 +997,8 @@
           }
 
           if (section === "vignette" || section === "choices") {
-            const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):]\s*(?:\*\*)?\s*(.+)$/i);
-            if (choiceMatch) {
+            const choiceMatch = line.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):](?:\*\*)?\s*(.+)$/i);
+            if (choiceMatch && choiceMatch[2].trim()) {
               section = "choices";
               const letter = normalizeChoiceLetter(choiceMatch[1]) || choiceMatch[1].toUpperCase();
               const text = choiceMatch[2].replace(/\*\*$/, "").trim();
