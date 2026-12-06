@@ -309,8 +309,8 @@
 
     .pane-right {
       background: #fafbfc;
-      max-width: 480px;
-      flex: 0.85;
+      max-width: 552px;
+      flex: 0.98;
     }
 
     .empty-state {
@@ -918,34 +918,17 @@
       const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
       if (!text) return "";
 
+      let joined = text.replace(/\n{2,}/g, " ").replace(/ {2,}/g, " ").trim();
+
       const optionHeaderPattern =
         "(?:[-*•]\\s*)?(?:Option\\s+)?\\(?[A-F]\\)?(?:\\s*\\([^)]*\\))?(?:[\\.:]|\\s+(?:is|are|was|were)\\b)";
 
-      let spaced = text.replace(
-        new RegExp(`(?:^|([.!?])\\s*|\\n+)(?=${optionHeaderPattern})`, "gi"),
-        (_, punct) => (punct ? `${punct}\n\n` : "\n\n")
+      joined = joined.replace(
+        new RegExp(`(?:^|([.!?])\\s*)(?=${optionHeaderPattern})`, "gi"),
+        (_, punct) => (punct ? `${punct}\n\n` : "")
       );
 
-      const lines = spaced.split("\n");
-      const out = [];
-      const optionStartRe = new RegExp(`^${optionHeaderPattern}`, "i");
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) {
-          if (out.length > 0 && out[out.length - 1] !== "") {
-            out.push("");
-          }
-          continue;
-        }
-
-        if (optionStartRe.test(line) && out.length > 0 && out[out.length - 1] !== "") {
-          out.push("");
-        }
-        out.push(line);
-      }
-
-      return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      return joined.replace(/\n{3,}/g, "\n\n").trim();
     }
 
     function getActiveBlock() {
