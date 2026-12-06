@@ -109,7 +109,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
       flex-wrap: wrap;
     }
@@ -122,19 +122,18 @@
     }
 
     .filter-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--uw-navy);
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin-right: 4px;
     }
 
     .filter-pill {
       background: #fff;
       border: 1px solid #cbd5e1;
       color: var(--uw-text);
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -148,22 +147,40 @@
       border-color: var(--uw-navy);
     }
 
-    .topic-filter-select {
+    .bar-select {
       padding: 4px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
       font-size: 12.5px;
       background: #fff;
       color: var(--uw-text);
-      max-width: 260px;
+      max-width: 240px;
+      font-weight: 500;
     }
+
+    .mini-icon-btn {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--uw-text);
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-icon-btn:hover { background: #f1f5f9; }
+    .mini-icon-btn.danger {
+      color: var(--uw-red);
+      border-color: #fca5a5;
+    }
+    .mini-icon-btn.danger:hover { background: var(--uw-red-bg); }
 
     .save-badge {
       font-size: 11.5px;
       color: var(--uw-muted);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .workspace {
@@ -481,7 +498,7 @@
     .modal-card {
       background: #fff;
       width: 100%;
-      max-width: 820px;
+      max-width: 840px;
       max-height: 92vh;
       border-radius: 8px;
       display: flex;
@@ -508,9 +525,9 @@
       gap: 14px;
     }
 
-    .meta-row {
+    .meta-row-3 {
       display: grid;
-      grid-template-columns: 1fr 2fr;
+      grid-template-columns: 1fr 1.2fr 1.2fr;
       gap: 10px;
     }
 
@@ -571,6 +588,8 @@
     }
     .btn-primary-dark { background: var(--uw-navy); color: #fff; }
     .btn-primary-dark:hover { background: var(--uw-navy-dark); }
+    .btn-accent { background: #1d4ed8; color: #fff; }
+    .btn-accent:hover { background: #1e40af; }
     .btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--uw-text); }
     .btn-secondary:hover { background: #f1f5f9; }
     .btn-danger { background: #fff; border-color: #fca5a5; color: var(--uw-red); }
@@ -597,7 +616,7 @@
     @media (max-width: 900px) {
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
-      .meta-row { grid-template-columns: 1fr; }
+      .meta-row-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -621,7 +640,7 @@
 
     <div class="uw-header-right">
       <button class="toolbar-btn" onclick="triggerJsonUpload()" title="Import saved JSON file">Load JSON</button>
-      <button class="toolbar-btn" onclick="exportSessionJSON()" title="Download entire bank as JSON">Export JSON</button>
+      <button class="toolbar-btn" onclick="exportSessionJSON()" title="Download all blocks as JSON">Export JSON</button>
       <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleJsonUpload(event)" />
       <span id="timerDisplay" style="font-variant-numeric: tabular-nums; font-size: 13.5px;">00:00</span>
     </div>
@@ -629,7 +648,14 @@
 
   <div class="filter-bar">
     <div class="filter-group">
-      <span class="filter-label">Filter:</span>
+      <span class="filter-label">Block:</span>
+      <select id="blockSelect" class="bar-select" onchange="selectBlock(this.value)"></select>
+      <button class="mini-icon-btn" id="renameBlockBtn" onclick="renameCurrentBlock()" title="Rename active block">Rename</button>
+      <button class="mini-icon-btn danger" id="deleteBlockBtn" onclick="deleteCurrentBlock()" title="Delete active block">Delete</button>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Status:</span>
       <button class="filter-pill active" data-status="all" onclick="setStatusFilter('all')">All (0)</button>
       <button class="filter-pill" data-status="correct" onclick="setStatusFilter('correct')">Correct (0)</button>
       <button class="filter-pill" data-status="incorrect" onclick="setStatusFilter('incorrect')">Incorrect (0)</button>
@@ -639,15 +665,14 @@
 
     <div class="filter-group">
       <span class="filter-label">Topic:</span>
-      <select id="topicFilterSelect" class="topic-filter-select" onchange="setTopicFilter(this.value)">
+      <select id="topicFilterSelect" class="bar-select" onchange="setTopicFilter(this.value)">
         <option value="all">All Topics (0)</option>
       </select>
       <button class="filter-pill hidden" id="resetFiltersBtn" onclick="resetFilters()">Reset Filters</button>
     </div>
 
     <div class="save-badge">
-      <span id="storageStatus">Auto-saved locally</span>
-      <button class="filter-pill" style="color:var(--uw-red); border-color:#fca5a5;" onclick="clearSavedBank()" title="Erase all stored questions and progress">Clear Bank</button>
+      <span id="storageStatus">Auto-saved</span>
     </div>
   </div>
 
@@ -674,7 +699,7 @@
       </div>
       <div class="modal-body">
 
-        <div class="meta-row">
+        <div class="meta-row-3">
           <div>
             <label class="field-label">Source Label</label>
             <select id="sourceSelect">
@@ -685,8 +710,12 @@
             </select>
           </div>
           <div>
-            <label class="field-label">Topic / Organ System Tag (Used for Filtering)</label>
-            <input type="text" id="topicInput" placeholder="e.g., Hematopathology, GI, Forensic (blank uses Reference: tag)" />
+            <label class="field-label">New Block Name (For "Start New Block")</label>
+            <input type="text" id="blockNameInput" placeholder="Auto-named if blank (e.g., Hematopathology — Dec 6)" />
+          </div>
+          <div>
+            <label class="field-label">Question Topic Tag (Used for Filtering)</label>
+            <input type="text" id="topicInput" placeholder="e.g., Hematopathology, GI (blank uses Reference:)" />
           </div>
         </div>
 
@@ -701,16 +730,19 @@
         </div>
 
         <div class="format-hint">
-          <strong>Auto-Persistence &amp; Formats:</strong> Everything you load or append is automatically saved in your browser's <code>localStorage</code> so you can close the tab and resume anytime. Use <strong>Append to Saved Bank</strong> to build a cumulative longitudinal review bank filterable by topic, missed items, or flags.
+          <strong>Multiple Saved Blocks:</strong> Click <strong>Start New Saved Block</strong> to create a dedicated, separately tracked UWorld block while keeping all prior blocks saved in your browser. Switch between individual blocks or view <strong>All Saved Blocks</strong> combined from the top bar.
         </div>
 
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-action btn-primary-dark" onclick="handleImport(true)">
-              Append to Saved Bank
+            <button class="btn-action btn-primary-dark" onclick="handleImport('new')">
+              + Start New Saved Block
             </button>
-            <button class="btn-action btn-secondary" onclick="handleImport(false)">
-              Replace Entire Bank
+            <button class="btn-action btn-accent" id="appendBlockBtn" onclick="handleImport('append')">
+              Append to Current Block
+            </button>
+            <button class="btn-action btn-secondary" id="replaceBlockBtn" onclick="handleImport('replace')">
+              Replace Current Block
             </button>
             <button class="btn-action btn-secondary" onclick="clearPasteBox()">
               Clear Box
@@ -766,13 +798,26 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pathqbank_state_v1";
+    const STORAGE_KEY_V2 = "pathqbank_blocks_v2";
+    const LEGACY_STORAGE_KEY_V1 = "pathqbank_state_v1";
     const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"];
 
-    let questions = [];
-    let currentIndex = 0; // Index into full `questions` array
-    let secondsElapsed = 0;
+    /**
+     * Each block: {
+     *   id: string,
+     *   name: string,
+     *   createdAt: string,
+     *   secondsElapsed: number,
+     *   currentIndex: number,
+     *   questions: Question[]
+     * }
+     */
+    let blocks = [];
+    let activeBlockId = "ALL"; // Block ID or "ALL"
+    let allModeIndex = 0;      // Used when activeBlockId === "ALL"
+    let allModeSeconds = 0;
     let timerInterval = null;
+
     let filterState = {
       status: "all", // "all" | "correct" | "incorrect" | "unanswered" | "flagged"
       topic: "all"
@@ -823,46 +868,115 @@
       }
     });
 
+    function generateId() {
+      return "blk_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    }
+
+    function formatShortDate(iso) {
+      try {
+        return new Date(iso || Date.now()).toLocaleDateString([], { month: "short", day: "numeric" });
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function getActiveBlock() {
+      if (activeBlockId === "ALL") return null;
+      return blocks.find(b => b.id === activeBlockId) || null;
+    }
+
+    // Returns flat list of entries in the active scope: { q, block, localIdx }
+    function getScopedEntries() {
+      if (activeBlockId === "ALL") {
+        const entries = [];
+        blocks.forEach(block => {
+          block.questions.forEach((q, localIdx) => {
+            entries.push({ q, block, localIdx });
+          });
+        });
+        return entries;
+      }
+      const blk = getActiveBlock();
+      if (!blk) return [];
+      return blk.questions.map((q, localIdx) => ({ q, block: blk, localIdx }));
+    }
+
+    function getScopedIndex() {
+      if (activeBlockId === "ALL") return allModeIndex;
+      const blk = getActiveBlock();
+      return blk ? blk.currentIndex : 0;
+    }
+
+    function setScopedIndex(idx) {
+      if (activeBlockId === "ALL") {
+        allModeIndex = idx;
+      } else {
+        const blk = getActiveBlock();
+        if (blk) blk.currentIndex = idx;
+      }
+    }
+
+    function getActiveSeconds() {
+      if (activeBlockId === "ALL") return allModeSeconds;
+      const blk = getActiveBlock();
+      return blk ? (blk.secondsElapsed || 0) : 0;
+    }
+
+    function serializeQuestion(q) {
+      return {
+        source: q.source,
+        topic: q.topic,
+        vignette: q.vignette,
+        vignetteHtml: q.vignetteHtml,
+        vignetteImages: q.vignetteImages || [],
+        choices: q.choices,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        explanationImages: q.explanationImages || [],
+        educationalObjective: q.educationalObjective || "",
+        markersToMemorize: q.markersToMemorize || "",
+        selectedIndex: q.selectedIndex,
+        submitted: q.submitted,
+        flagged: q.flagged,
+        struck: Array.from(q.struck || [])
+      };
+    }
+
     function saveState() {
       try {
-        const serializedQuestions = questions.map(q => ({
-          source: q.source,
-          topic: q.topic,
-          vignette: q.vignette,
-          vignetteHtml: q.vignetteHtml,
-          vignetteImages: q.vignetteImages || [],
-          choices: q.choices,
-          correctIndex: q.correctIndex,
-          explanation: q.explanation,
-          explanationImages: q.explanationImages || [],
-          educationalObjective: q.educationalObjective || "",
-          markersToMemorize: q.markersToMemorize || "",
-          selectedIndex: q.selectedIndex,
-          submitted: q.submitted,
-          flagged: q.flagged,
-          struck: Array.from(q.struck || [])
+        const serializedBlocks = blocks.map(b => ({
+          id: b.id,
+          name: b.name,
+          createdAt: b.createdAt,
+          secondsElapsed: b.secondsElapsed || 0,
+          currentIndex: b.currentIndex || 0,
+          questions: b.questions.map(serializeQuestion)
         }));
 
         const payload = {
-          version: 1,
+          version: 2,
           savedAt: new Date().toISOString(),
-          currentIndex,
-          secondsElapsed,
+          activeBlockId,
+          allModeIndex,
+          allModeSeconds,
           filterState,
-          questions: serializedQuestions
+          blocks: serializedBlocks
         };
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const jsonStr = JSON.stringify(payload);
+        localStorage.setItem(STORAGE_KEY_V2, jsonStr);
+
+        const totalQs = blocks.reduce((acc, b) => acc + b.questions.length, 0);
+        const kb = Math.round(jsonStr.length / 1024);
         const statusEl = document.getElementById("storageStatus");
         if (statusEl) {
-          const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          statusEl.textContent = `Saved (${questions.length} items • ${timeStr})`;
+          statusEl.textContent = `Saved (${blocks.length} blk, ${totalQs} Q • ${kb} KB)`;
           statusEl.style.color = "var(--uw-muted)";
         }
       } catch (err) {
         const statusEl = document.getElementById("storageStatus");
         if (statusEl) {
-          statusEl.textContent = "Storage full — export JSON to back up";
+          statusEl.textContent = "Storage full — Export JSON & delete old block";
           statusEl.style.color = "var(--uw-red)";
         }
       }
@@ -870,39 +984,102 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
-          return false;
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && Array.isArray(parsed.blocks) && parsed.blocks.length > 0) {
+            blocks = parsed.blocks.map((b, idx) => {
+              const qs = hydrateQuestions(b.questions || [], "OpenEvidence", "Pathology Review", true);
+              return {
+                id: b.id || generateId(),
+                name: b.name || `Block ${idx + 1}`,
+                createdAt: b.createdAt || new Date().toISOString(),
+                secondsElapsed: Number.isFinite(b.secondsElapsed) ? b.secondsElapsed : 0,
+                currentIndex: Math.min(Math.max(0, b.currentIndex || 0), Math.max(0, qs.length - 1)),
+                questions: qs
+              };
+            }).filter(b => b.questions.length > 0);
+
+            if (blocks.length > 0) {
+              activeBlockId = parsed.activeBlockId === "ALL" || blocks.some(b => b.id === parsed.activeBlockId)
+                ? parsed.activeBlockId
+                : blocks[0].id;
+              allModeIndex = Number.isFinite(parsed.allModeIndex) ? parsed.allModeIndex : 0;
+              allModeSeconds = Number.isFinite(parsed.allModeSeconds) ? parsed.allModeSeconds : 0;
+              if (parsed.filterState) {
+                filterState.status = parsed.filterState.status || "all";
+                filterState.topic = parsed.filterState.topic || "all";
+              }
+              return true;
+            }
+          }
         }
 
-        questions = hydrateQuestions(parsed.questions, "OpenEvidence", "Pathology Review", true);
-        currentIndex = Math.min(Math.max(0, parsed.currentIndex || 0), questions.length - 1);
-        secondsElapsed = Number.isFinite(parsed.secondsElapsed) ? parsed.secondsElapsed : 0;
-        if (parsed.filterState) {
-          filterState.status = parsed.filterState.status || "all";
-          filterState.topic = parsed.filterState.topic || "all";
+        // Migrate legacy v1 flat storage into Block 1
+        const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY_V1);
+        if (rawV1) {
+          const parsedV1 = JSON.parse(rawV1);
+          if (parsedV1 && Array.isArray(parsedV1.questions) && parsedV1.questions.length > 0) {
+            const qs = hydrateQuestions(parsedV1.questions, "OpenEvidence", "Pathology Review", true);
+            const firstTopic = qs[0].topic || "Saved Review";
+            const migratedBlock = {
+              id: generateId(),
+              name: `${firstTopic} (${formatShortDate(parsedV1.savedAt)})`,
+              createdAt: parsedV1.savedAt || new Date().toISOString(),
+              secondsElapsed: parsedV1.secondsElapsed || 0,
+              currentIndex: Math.min(Math.max(0, parsedV1.currentIndex || 0), qs.length - 1),
+              questions: qs
+            };
+            blocks = [migratedBlock];
+            activeBlockId = migratedBlock.id;
+            if (parsedV1.filterState) {
+              filterState.status = parsedV1.filterState.status || "all";
+              filterState.topic = parsedV1.filterState.topic || "all";
+            }
+            saveState();
+            localStorage.removeItem(LEGACY_STORAGE_KEY_V1);
+            return true;
+          }
         }
-        return true;
       } catch (err) {
         return false;
       }
+      return false;
     }
 
-    function clearSavedBank() {
-      if (questions.length > 0) {
-        const confirmed = confirm("Delete all saved questions, answers, and highlights from this browser?");
-        if (!confirmed) return;
+    function selectBlock(blockId) {
+      activeBlockId = blockId;
+      updateTimerDisplay();
+      saveState();
+      renderAll();
+    }
+
+    function renameCurrentBlock() {
+      const blk = getActiveBlock();
+      if (!blk) return;
+      const nextName = prompt("Rename this saved block:", blk.name);
+      if (nextName && nextName.trim()) {
+        blk.name = nextName.trim();
+        saveState();
+        renderAll();
       }
-      localStorage.removeItem(STORAGE_KEY);
-      questions = [];
-      currentIndex = 0;
-      secondsElapsed = 0;
-      filterState = { status: "all", topic: "all" };
-      if (timerInterval) clearInterval(timerInterval);
-      document.getElementById("timerDisplay").textContent = "00:00";
-      document.getElementById("storageStatus").textContent = "Bank cleared";
+    }
+
+    function deleteCurrentBlock() {
+      const blk = getActiveBlock();
+      if (!blk) return;
+      const ok = confirm(`Delete "${blk.name}" (${blk.questions.length} questions)? Other saved blocks will remain untouched.`);
+      if (!ok) return;
+
+      blocks = blocks.filter(b => b.id !== blk.id);
+      if (blocks.length === 0) {
+        activeBlockId = "ALL";
+        allModeIndex = 0;
+        allModeSeconds = 0;
+      } else {
+        activeBlockId = blocks[blocks.length - 1].id;
+      }
+      saveState();
       renderAll();
     }
 
@@ -924,19 +1101,21 @@
       }
     }
 
-    function getFilteredIndices() {
+    function getFilteredScopedIndices(scopedEntries) {
       const indices = [];
-      for (let i = 0; i < questions.length; i++) {
-        if (matchesFilters(questions[i])) indices.push(i);
+      for (let i = 0; i < scopedEntries.length; i++) {
+        if (matchesFilters(scopedEntries[i].q)) indices.push(i);
       }
       return indices;
     }
 
     function setStatusFilter(status) {
       filterState.status = status;
-      const filtered = getFilteredIndices();
-      if (filtered.length > 0 && !filtered.includes(currentIndex)) {
-        currentIndex = filtered[0];
+      const scoped = getScopedEntries();
+      const filtered = getFilteredScopedIndices(scoped);
+      const cur = getScopedIndex();
+      if (filtered.length > 0 && !filtered.includes(cur)) {
+        setScopedIndex(filtered[0]);
       }
       saveState();
       renderAll();
@@ -944,9 +1123,11 @@
 
     function setTopicFilter(topic) {
       filterState.topic = topic;
-      const filtered = getFilteredIndices();
-      if (filtered.length > 0 && !filtered.includes(currentIndex)) {
-        currentIndex = filtered[0];
+      const scoped = getScopedEntries();
+      const filtered = getFilteredScopedIndices(scoped);
+      const cur = getScopedIndex();
+      if (filtered.length > 0 && !filtered.includes(cur)) {
+        setScopedIndex(filtered[0]);
       }
       saveState();
       renderAll();
@@ -959,9 +1140,25 @@
       renderAll();
     }
 
-    function updateFilterBar() {
+    function updateFilterBar(scopedEntries) {
+      const blockSelect = document.getElementById("blockSelect");
+      const totalAllQs = blocks.reduce((acc, b) => acc + b.questions.length, 0);
+
+      let blockOptionsHtml = blocks.map((b, idx) => {
+        const answered = b.questions.filter(q => q.submitted).length;
+        return `<option value="${escapeHtml(b.id)}">Block ${idx + 1}: ${escapeHtml(b.name)} (${answered}/${b.questions.length})</option>`;
+      }).join("");
+
+      blockOptionsHtml += `<option value="ALL">All Saved Blocks Combined (${totalAllQs})</option>`;
+      blockSelect.innerHTML = blockOptionsHtml;
+      blockSelect.value = activeBlockId;
+
+      const hasSingleBlockSelected = Boolean(getActiveBlock());
+      document.getElementById("renameBlockBtn").disabled = !hasSingleBlockSelected;
+      document.getElementById("deleteBlockBtn").disabled = !hasSingleBlockSelected;
+
       const counts = {
-        all: questions.length,
+        all: scopedEntries.length,
         correct: 0,
         incorrect: 0,
         unanswered: 0,
@@ -969,7 +1166,7 @@
       };
       const topicCounts = new Map();
 
-      questions.forEach(q => {
+      scopedEntries.forEach(({ q }) => {
         if (q.submitted) {
           if (q.selectedIndex === q.correctIndex) counts.correct++;
           else counts.incorrect++;
@@ -1002,7 +1199,7 @@
         filterState.topic = "all";
       }
 
-      topicSelect.innerHTML = `<option value="all">All Topics (${questions.length})</option>` +
+      topicSelect.innerHTML = `<option value="all">All Topics (${scopedEntries.length})</option>` +
         sortedTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${topicCounts.get(t)})</option>`).join("");
       topicSelect.value = filterState.topic;
 
@@ -1038,6 +1235,9 @@
 
     function openImportModal() {
       document.getElementById("importStatus").textContent = "";
+      const hasActiveSingleBlock = Boolean(getActiveBlock());
+      document.getElementById("appendBlockBtn").disabled = !hasActiveSingleBlock;
+      document.getElementById("replaceBlockBtn").disabled = !hasActiveSingleBlock;
       document.getElementById("importModal").classList.remove("hidden");
     }
     function closeImportModal() {
@@ -1431,7 +1631,14 @@
       });
     }
 
-    function handleImport(append) {
+    function buildAutoBlockName(customBlockName, rawTopicInput, hydratedQuestions, defaultSource) {
+      if (customBlockName) return customBlockName;
+      const inferredTopic = rawTopicInput || (hydratedQuestions[0] && hydratedQuestions[0].topic !== "Pathology Review" ? hydratedQuestions[0].topic : defaultSource);
+      return `${inferredTopic} (${formatShortDate(new Date().toISOString())})`;
+    }
+
+    // mode: 'new' | 'append' | 'replace'
+    function handleImport(mode) {
       const pasteEl = document.getElementById("pasteInput");
       const rawText = normalizeWs(pasteEl.innerText || "").trim();
       const statusEl = document.getElementById("importStatus");
@@ -1443,7 +1650,9 @@
       }
 
       const defaultSource = document.getElementById("sourceSelect").value;
-      const defaultTopic = document.getElementById("topicInput").value.trim() || "Pathology Review";
+      const rawTopicInput = document.getElementById("topicInput").value.trim();
+      const defaultTopic = rawTopicInput || "Pathology Review";
+      const customBlockName = document.getElementById("blockNameInput").value.trim();
 
       let extracted = tryParseJSON(rawText);
       const isJsonRestore = extracted.length > 0;
@@ -1460,22 +1669,36 @@
       }
 
       const hydrated = hydrateQuestions(extracted, defaultSource, defaultTopic, isJsonRestore);
+      const activeBlk = getActiveBlock();
 
-      if (append && questions.length > 0) {
-        const startIdx = questions.length;
-        questions = questions.concat(hydrated);
-        filterState = { status: "all", topic: "all" };
-        currentIndex = startIdx;
+      if (mode === "append" && activeBlk) {
+        const startIdx = activeBlk.questions.length;
+        activeBlk.questions = activeBlk.questions.concat(hydrated);
+        activeBlk.currentIndex = startIdx;
+      } else if (mode === "replace" && activeBlk) {
+        activeBlk.questions = hydrated;
+        activeBlk.currentIndex = 0;
+        activeBlk.secondsElapsed = 0;
+        if (customBlockName) activeBlk.name = customBlockName;
       } else {
-        questions = hydrated;
-        filterState = { status: "all", topic: "all" };
-        currentIndex = 0;
-        secondsElapsed = 0;
+        // 'new' (or fallback if no single block is currently active)
+        const newBlock = {
+          id: generateId(),
+          name: buildAutoBlockName(customBlockName, rawTopicInput, hydrated, defaultSource),
+          createdAt: new Date().toISOString(),
+          secondsElapsed: 0,
+          currentIndex: 0,
+          questions: hydrated
+        };
+        blocks.push(newBlock);
+        activeBlockId = newBlock.id;
       }
 
+      filterState = { status: "all", topic: "all" };
+      document.getElementById("blockNameInput").value = "";
+      pasteEl.innerHTML = "";
       startTimer();
       saveState();
-      pasteEl.innerHTML = "";
       closeImportModal();
       renderAll();
     }
@@ -1529,9 +1752,17 @@
       ];
 
       const hydrated = hydrateQuestions(sample, "PathologyOutlines", "Ancillary investigations");
-      questions = questions.concat(hydrated);
+      const newBlock = {
+        id: generateId(),
+        name: `Sample Forensic (${formatShortDate(new Date().toISOString())})`,
+        createdAt: new Date().toISOString(),
+        secondsElapsed: 0,
+        currentIndex: 0,
+        questions: hydrated
+      };
+      blocks.push(newBlock);
+      activeBlockId = newBlock.id;
       filterState = { status: "all", topic: "all" };
-      currentIndex = questions.length - 1;
       startTimer();
       saveState();
       closeImportModal();
@@ -1542,48 +1773,64 @@
       if (timerInterval) clearInterval(timerInterval);
       updateTimerDisplay();
       timerInterval = setInterval(() => {
-        if (questions.length === 0) return;
-        secondsElapsed++;
+        const scoped = getScopedEntries();
+        if (scoped.length === 0) return;
+        const blk = getActiveBlock();
+        let nextSec = 0;
+        if (blk) {
+          blk.secondsElapsed = (blk.secondsElapsed || 0) + 1;
+          nextSec = blk.secondsElapsed;
+        } else {
+          allModeSeconds++;
+          nextSec = allModeSeconds;
+        }
         updateTimerDisplay();
-        if (secondsElapsed % 15 === 0) {
+        if (nextSec % 15 === 0) {
           saveState();
         }
       }, 1000);
     }
 
     function updateTimerDisplay() {
-      const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
-      const secs = String(secondsElapsed % 60).padStart(2, "0");
+      const secsTotal = getActiveSeconds();
+      const mins = String(Math.floor(secsTotal / 60)).padStart(2, "0");
+      const secs = String(secsTotal % 60).padStart(2, "0");
       document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
     }
 
     function renderAll() {
-      updateFilterBar();
-      const filteredIndices = getFilteredIndices();
-      if (filteredIndices.length > 0 && !filteredIndices.includes(currentIndex)) {
-        currentIndex = filteredIndices[0];
+      const scopedEntries = getScopedEntries();
+      updateFilterBar(scopedEntries);
+      const filteredIndices = getFilteredScopedIndices(scopedEntries);
+      const curIdx = getScopedIndex();
+
+      if (filteredIndices.length > 0 && !filteredIndices.includes(curIdx)) {
+        setScopedIndex(filteredIndices[0]);
       }
-      renderSidebar(filteredIndices);
-      renderQuestion(filteredIndices);
-      updateHeaderFooter(filteredIndices);
+
+      renderSidebar(scopedEntries, filteredIndices);
+      renderQuestion(scopedEntries, filteredIndices);
+      updateHeaderFooter(scopedEntries, filteredIndices);
     }
 
-    function renderSidebar(filteredIndices) {
+    function renderSidebar(scopedEntries, filteredIndices) {
       const sidebar = document.getElementById("qSidebar");
       sidebar.innerHTML = "";
-      filteredIndices.forEach(realIdx => {
-        const q = questions[realIdx];
+      const curIdx = getScopedIndex();
+
+      filteredIndices.forEach(scopedIdx => {
+        const { q, block } = scopedEntries[scopedIdx];
         const btn = document.createElement("button");
         btn.className = "q-num-btn";
-        if (realIdx === currentIndex) btn.classList.add("active");
+        if (scopedIdx === curIdx) btn.classList.add("active");
         if (q.flagged) btn.classList.add("flagged");
         if (q.submitted) {
           btn.classList.add(q.selectedIndex === q.correctIndex ? "correct" : "incorrect");
         }
-        btn.textContent = realIdx + 1;
-        btn.title = `#${realIdx + 1} • ${q.topic || "Pathology Review"}`;
+        btn.textContent = scopedIdx + 1;
+        btn.title = `#${scopedIdx + 1} • ${block.name} • ${q.topic || "Pathology Review"}`;
         btn.onclick = () => {
-          currentIndex = realIdx;
+          setScopedIndex(scopedIdx);
           saveState();
           renderAll();
         };
@@ -1591,14 +1838,14 @@
       });
     }
 
-    function renderQuestion(filteredIndices) {
+    function renderQuestion(scopedEntries, filteredIndices) {
       const container = document.getElementById("mainContainer");
 
-      if (questions.length === 0) {
+      if (blocks.length === 0 || scopedEntries.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
-            <h3>No Saved Questions Yet</h3>
-            <p>Paste questions from OpenEvidence, PathologyOutlines, or Doximity to start your persistent review bank.</p>
+            <h3>No Saved Blocks Yet</h3>
+            <p>Paste questions from OpenEvidence, PathologyOutlines, or Doximity to start your first saved block.</p>
             <button class="btn-action btn-primary-dark" onclick="openImportModal()">+ Paste Questions</button>
           </div>
         `;
@@ -1609,16 +1856,20 @@
         container.innerHTML = `
           <div class="empty-state">
             <h3>No Questions Match Current Filter</h3>
-            <p>Adjust the status pills or topic dropdown above, or reset filters to view all ${questions.length} saved items.</p>
+            <p>Adjust the status pills or topic dropdown above, or reset filters to view all ${scopedEntries.length} items in this view.</p>
             <button class="btn-action btn-secondary" onclick="resetFilters()">Reset Filters</button>
           </div>
         `;
         return;
       }
 
-      const q = questions[currentIndex];
+      const curIdx = getScopedIndex();
+      const currentEntry = scopedEntries[curIdx];
+      if (!currentEntry) return;
+
+      const { q, block } = currentEntry;
       const isCorrect = q.selectedIndex === q.correctIndex;
-      const posInFiltered = filteredIndices.indexOf(currentIndex);
+      const posInFiltered = filteredIndices.indexOf(curIdx);
       const hasNextInFilter = posInFiltered !== -1 && posInFiltered < filteredIndices.length - 1;
 
       const choicesHtml = q.choices.map((choice, idx) => {
@@ -1661,12 +1912,14 @@
         </div>
       ` : "";
 
+      const blockBadgeText = activeBlockId === "ALL" ? ` • ${block.name}` : "";
+
       container.innerHTML = `
         <section class="pane pane-left" id="vignettePane">
-          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)} • Q#${currentIndex + 1}</span>
+          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)}${escapeHtml(blockBadgeText)} • Q#${curIdx + 1}</span>
           <div class="vignette-text" id="vignetteContent">${q.vignetteHtml}</div>
           ${renderImagesHtml(q.vignetteImages, "Vignette Image")}
-          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (saved automatically). Click any image to zoom.</div>
+          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (auto-saved). Click any image to zoom.</div>
         </section>
 
         <section class="pane pane-right">
@@ -1689,26 +1942,34 @@
       `;
     }
 
+    function getActiveQuestion() {
+      const scoped = getScopedEntries();
+      const idx = getScopedIndex();
+      return scoped[idx] ? scoped[idx].q : null;
+    }
+
     function selectChoice(idx) {
-      const q = questions[currentIndex];
+      const q = getActiveQuestion();
       if (!q || q.submitted) return;
       q.selectedIndex = idx;
       saveState();
-      renderQuestion(getFilteredIndices());
+      const scoped = getScopedEntries();
+      renderQuestion(scoped, getFilteredScopedIndices(scoped));
     }
 
     function toggleStrike(e, idx) {
       e.stopPropagation();
-      const q = questions[currentIndex];
+      const q = getActiveQuestion();
       if (!q) return;
       if (q.struck.has(idx)) q.struck.delete(idx);
       else q.struck.add(idx);
       saveState();
-      renderQuestion(getFilteredIndices());
+      const scoped = getScopedEntries();
+      renderQuestion(scoped, getFilteredScopedIndices(scoped));
     }
 
     function submitAnswer() {
-      const q = questions[currentIndex];
+      const q = getActiveQuestion();
       if (!q || q.selectedIndex === null || q.submitted) return;
       q.submitted = true;
       saveState();
@@ -1716,7 +1977,7 @@
     }
 
     function resetCurrentQuestion() {
-      const q = questions[currentIndex];
+      const q = getActiveQuestion();
       if (!q) return;
       q.submitted = false;
       q.selectedIndex = null;
@@ -1726,28 +1987,32 @@
     }
 
     function toggleFlag() {
-      if (questions.length === 0) return;
-      questions[currentIndex].flagged = document.getElementById("flagCheckbox").checked;
+      const q = getActiveQuestion();
+      if (!q) return;
+      q.flagged = document.getElementById("flagCheckbox").checked;
       saveState();
       renderAll();
     }
 
     function navigate(delta) {
-      const filteredIndices = getFilteredIndices();
+      const scoped = getScopedEntries();
+      const filteredIndices = getFilteredScopedIndices(scoped);
       if (filteredIndices.length === 0) return;
-      const pos = filteredIndices.indexOf(currentIndex);
+      const curIdx = getScopedIndex();
+      const pos = filteredIndices.indexOf(curIdx);
       const nextPos = pos + delta;
       if (nextPos >= 0 && nextPos < filteredIndices.length) {
-        currentIndex = filteredIndices[nextPos];
+        setScopedIndex(filteredIndices[nextPos]);
         saveState();
         renderAll();
       }
     }
 
-    function updateHeaderFooter(filteredIndices) {
-      const total = questions.length;
+    function updateHeaderFooter(scopedEntries, filteredIndices) {
+      const total = scopedEntries.length;
       const filteredTotal = filteredIndices.length;
-      const posInFiltered = filteredIndices.indexOf(currentIndex);
+      const curIdx = getScopedIndex();
+      const posInFiltered = filteredIndices.indexOf(curIdx);
       const isFiltered = filterState.status !== "all" || filterState.topic !== "all";
 
       if (total === 0) {
@@ -1755,24 +2020,27 @@
       } else if (filteredTotal === 0) {
         document.getElementById("itemIndicator").textContent = `0 matching (of ${total})`;
       } else if (isFiltered) {
-        document.getElementById("itemIndicator").textContent = `Filtered ${posInFiltered + 1} of ${filteredTotal} (Q#${currentIndex + 1})`;
+        document.getElementById("itemIndicator").textContent = `Filtered ${posInFiltered + 1} of ${filteredTotal} (Q#${curIdx + 1})`;
       } else {
-        document.getElementById("itemIndicator").textContent = `Item ${currentIndex + 1} of ${total}`;
+        document.getElementById("itemIndicator").textContent = `Item ${curIdx + 1} of ${total}`;
       }
 
-      document.getElementById("flagCheckbox").checked = (total > 0 && filteredTotal > 0) ? questions[currentIndex].flagged : false;
+      const activeQ = getActiveQuestion();
+      document.getElementById("flagCheckbox").checked = (activeQ && filteredTotal > 0) ? activeQ.flagged : false;
       document.getElementById("flagCheckbox").disabled = filteredTotal === 0;
       document.getElementById("prevBtn").disabled = posInFiltered <= 0;
       document.getElementById("nextBtn").disabled = posInFiltered === -1 || posInFiltered >= filteredTotal - 1;
 
-      const answered = questions.filter(q => q.submitted);
-      const correct = answered.filter(q => q.selectedIndex === q.correctIndex).length;
+      const answered = scopedEntries.filter(e => e.q.submitted);
+      const correct = answered.filter(e => e.q.selectedIndex === e.q.correctIndex).length;
       const pct = answered.length ? Math.round((correct / answered.length) * 100) : 0;
-      document.getElementById("scoreSummary").textContent = `Overall Score: ${correct} / ${answered.length} (${pct}%) • Bank: ${total}`;
+      const scopeLabel = activeBlockId === "ALL" ? "All Blocks" : "Block";
+      document.getElementById("scoreSummary").textContent = `${scopeLabel} Score: ${correct} / ${answered.length} (${pct}%) • ${total} Qs`;
     }
 
     function highlightSelection() {
-      if (questions.length === 0) return;
+      const q = getActiveQuestion();
+      if (!q) return;
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
       const container = document.getElementById("vignetteContent");
@@ -1811,29 +2079,38 @@
       });
 
       sel.removeAllRanges();
-      questions[currentIndex].vignetteHtml = container.innerHTML;
+      q.vignetteHtml = container.innerHTML;
       saveState();
     }
 
     function clearHighlights() {
-      if (questions.length === 0) return;
-      const q = questions[currentIndex];
+      const q = getActiveQuestion();
+      if (!q) return;
       q.vignetteHtml = escapeHtml(q.vignette);
       saveState();
-      renderQuestion(getFilteredIndices());
+      const scoped = getScopedEntries();
+      renderQuestion(scoped, getFilteredScopedIndices(scoped));
     }
 
     function exportSessionJSON() {
-      if (questions.length === 0) return;
-      const cleanExport = questions.map(({ struck, ...rest }) => ({
-        ...rest,
-        struck: Array.from(struck || [])
-      }));
+      if (blocks.length === 0) return;
+      const cleanExport = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        blocks: blocks.map(b => ({
+          id: b.id,
+          name: b.name,
+          createdAt: b.createdAt,
+          secondsElapsed: b.secondsElapsed || 0,
+          currentIndex: b.currentIndex || 0,
+          questions: b.questions.map(serializeQuestion)
+        }))
+      };
       const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `pathqbank-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `pathqbank-blocks-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1849,17 +2126,47 @@
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
-          const valid = arr.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
-          if (valid.length === 0) {
-            alert("No valid questions found in JSON file.");
-            return;
+          if (parsed && Array.isArray(parsed.blocks) && parsed.blocks.length > 0) {
+            const importedBlocks = parsed.blocks.map((b, idx) => {
+              const qs = hydrateQuestions(b.questions || [], "OpenEvidence", "Pathology Review", true);
+              return {
+                id: generateId(),
+                name: b.name || `Imported Block ${idx + 1}`,
+                createdAt: b.createdAt || new Date().toISOString(),
+                secondsElapsed: b.secondsElapsed || 0,
+                currentIndex: Math.min(Math.max(0, b.currentIndex || 0), Math.max(0, qs.length - 1)),
+                questions: qs
+              };
+            }).filter(b => b.questions.length > 0);
+
+            if (importedBlocks.length === 0) {
+              alert("No valid questions found in JSON file.");
+              return;
+            }
+            blocks = blocks.concat(importedBlocks);
+            activeBlockId = importedBlocks[importedBlocks.length - 1].id;
+          } else {
+            // Support flat array JSON from v1 exports
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+            const valid = arr.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
+            if (valid.length === 0) {
+              alert("No valid questions found in JSON file.");
+              return;
+            }
+            const hydrated = hydrateQuestions(valid, "OpenEvidence", "Pathology Review", true);
+            const newBlock = {
+              id: generateId(),
+              name: `${hydrated[0].topic || "Imported"} (${formatShortDate(new Date().toISOString())})`,
+              createdAt: new Date().toISOString(),
+              secondsElapsed: 0,
+              currentIndex: 0,
+              questions: hydrated
+            };
+            blocks.push(newBlock);
+            activeBlockId = newBlock.id;
           }
-          const hydrated = hydrateQuestions(valid, "OpenEvidence", "Pathology Review", true);
-          const startIdx = questions.length;
-          questions = questions.concat(hydrated);
+
           filterState = { status: "all", topic: "all" };
-          currentIndex = startIdx;
           startTimer();
           saveState();
           renderAll();
@@ -1873,7 +2180,7 @@
     }
 
     window.addEventListener("beforeunload", () => {
-      if (questions.length > 0) saveState();
+      if (blocks.length > 0) saveState();
     });
 
     (function init() {
