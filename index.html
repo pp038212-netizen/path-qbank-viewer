@@ -309,6 +309,8 @@
 
     .pane-right {
       background: #fafbfc;
+      max-width: 480px;
+      flex: 0.85;
     }
 
     .empty-state {
@@ -318,6 +320,16 @@
       text-align: center;
       color: var(--uw-muted);
       font-size: 13.5px;
+    }
+
+    .explanation-waiting {
+      border: 1px dashed var(--uw-border);
+      border-radius: 6px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--uw-muted);
+      font-size: 13.5px;
+      background: #fff;
     }
 
     .source-tag {
@@ -397,10 +409,11 @@
     }
 
     .choices-box {
-      background: #fff;
+      background: #fafbfc;
       border: 1px solid var(--uw-border);
       border-radius: 6px;
       padding: 16px;
+      margin-top: 16px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
 
@@ -411,6 +424,7 @@
       padding: 10px 12px;
       border-radius: 5px;
       border: 1px solid transparent;
+      background: #fff;
       margin-bottom: 6px;
       cursor: pointer;
       transition: background 0.12s;
@@ -457,7 +471,7 @@
     .strike-btn:hover { background: #e2e8f0; color: var(--uw-text); }
 
     .submit-row {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -478,7 +492,6 @@
     .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
 
     .explanation-panel {
-      margin-top: 22px;
       background: #fff;
       border: 1px solid var(--uw-border);
       border-radius: 6px;
@@ -666,6 +679,7 @@
       .home-grid { grid-template-columns: 1fr; }
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
+      .pane-right { max-width: none; flex: 1; }
       .meta-row-3, .append-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -900,18 +914,13 @@
       }
     }
 
-    // Breaks only at option/choice explanation headers (e.g., "A (SMARCA4): ...", "C (IDH2): ...", "B.")
-    // while leaving regular narrative/prose paragraphs intact.
     function formatExplanationText(rawExp) {
       const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
       if (!text) return "";
 
-      // Protect parenthetical tokens like "(CD99/NKX2.2):" from being misread as a choice header
       const optionHeaderPattern =
         "(?:[-*•]\\s*)?(?:Option\\s+)?\\(?[A-F]\\)?(?:\\s*\\([^)]*\\))?(?:[\\.:]|\\s+(?:is|are|was|were)\\b)";
 
-      // Insert a paragraph break before any choice header, even when glued directly after a period
-      // (e.g., "...keratinization.C (IDH2): ...")
       let spaced = text.replace(
         new RegExp(`(?:^|([.!?])\\s*|\\n+)(?=${optionHeaderPattern})`, "gi"),
         (_, punct) => (punct ? `${punct}\n\n` : "\n\n")
@@ -1928,7 +1937,7 @@
 
       const expHtmlContent = q.explanationHtml || escapeHtml(formatExplanationText(q.explanation));
 
-      const explanationHtml = q.submitted ? `
+      const rightSidebarHtml = q.submitted ? `
         <div class="explanation-panel" id="explanationPanel">
           <div class="status-banner ${isCorrect ? "correct" : "incorrect"}">
             ${isCorrect ? "✓ Correct" : `✕ Incorrect — Correct Answer: ${escapeHtml(q.choices[q.correctIndex] || "")}`}
@@ -1947,19 +1956,20 @@
               <div style="white-space:pre-wrap; font-size:13.5px;">${escapeHtml(q.markersToMemorize)}</div>
             </div>
           ` : ""}
-          <div class="highlight-hint">Tip: Drag across text in the vignette or explanation to highlight in yellow (auto-saved).</div>
+          <div class="highlight-hint">Tip: Drag across text in the explanation to highlight in yellow (auto-saved).</div>
         </div>
-      ` : "";
+      ` : `
+        <div class="explanation-waiting">
+          Submit an answer under the question to view the explanation in this sidebar.
+        </div>
+      `;
 
       container.innerHTML = `
         <section class="pane pane-left" id="vignettePane">
           <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)} • Q#${curIdx + 1}</span>
           <div class="vignette-text" id="vignetteContent">${q.vignetteHtml}</div>
           ${renderImagesHtml(q.vignetteImages, "Vignette Image")}
-          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (auto-saved). Click any image to zoom.</div>
-        </section>
 
-        <section class="pane pane-right">
           <div class="choices-box">
             ${choicesHtml}
             <div class="submit-row">
@@ -1974,8 +1984,13 @@
               ` : ""}
             </div>
           </div>
-          ${explanationHtml}
+
+          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (auto-saved). Click any image to zoom.</div>
         </section>
+
+        <aside class="pane pane-right" id="explanationSidebar">
+          ${rightSidebarHtml}
+        </aside>
       `;
     }
 
