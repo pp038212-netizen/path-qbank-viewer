@@ -102,85 +102,129 @@
     }
     .toolbar-btn.primary:hover { background: #1d4ed8; }
 
-    .filter-bar {
-      background: #e9eef5;
-      border-bottom: 1px solid var(--uw-border);
-      padding: 6px 16px;
+    .home-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--uw-bg);
+    }
+
+    .home-grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .home-card {
+      background: #fff;
+      border: 1px solid var(--uw-border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .home-card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
     }
 
-    .filter-group {
+    .home-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--uw-navy);
+    }
+
+    .home-subtext {
+      font-size: 12.5px;
+      color: var(--uw-muted);
+    }
+
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-item {
+      border: 1px solid var(--uw-border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      background: #fafbfc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .block-item:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .block-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--uw-text);
+      margin-bottom: 3px;
+    }
+
+    .block-item-meta {
+      font-size: 12px;
+      color: var(--uw-muted);
+    }
+
+    .block-item-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .filter-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--uw-navy);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .filter-pill {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      color: var(--uw-text);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-    .filter-pill:hover { background: #f1f5f9; }
-    .filter-pill.active {
-      background: var(--uw-navy);
-      color: #fff;
-      border-color: var(--uw-navy);
-    }
-
-    .bar-select {
-      padding: 4px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      font-size: 12.5px;
-      background: #fff;
-      color: var(--uw-text);
-      max-width: 240px;
-      font-weight: 500;
+      flex-shrink: 0;
     }
 
     .mini-icon-btn {
       background: #fff;
       border: 1px solid #cbd5e1;
       color: var(--uw-text);
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 4px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .mini-icon-btn:hover { background: #f1f5f9; }
+    .mini-icon-btn:hover:not(:disabled) { background: #f1f5f9; }
+    .mini-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mini-icon-btn.launch {
+      background: var(--uw-navy);
+      border-color: var(--uw-navy);
+      color: #fff;
+    }
+    .mini-icon-btn.launch:hover:not(:disabled) { background: var(--uw-navy-dark); }
+    .mini-icon-btn.remediate {
+      color: var(--uw-blue);
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .mini-icon-btn.remediate:hover:not(:disabled) { background: var(--uw-light-blue); }
     .mini-icon-btn.danger {
       color: var(--uw-red);
       border-color: #fca5a5;
     }
-    .mini-icon-btn.danger:hover { background: var(--uw-red-bg); }
+    .mini-icon-btn.danger:hover:not(:disabled) { background: var(--uw-red-bg); }
 
-    .save-badge {
-      font-size: 11.5px;
-      color: var(--uw-muted);
+    .test-view {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
     }
 
     .workspace {
@@ -254,20 +298,12 @@
     }
 
     .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      border: 1px dashed var(--uw-border);
+      border-radius: 6px;
+      padding: 24px 16px;
       text-align: center;
-      padding: 32px;
       color: var(--uw-muted);
-      gap: 12px;
-      background: #fff;
-    }
-    .empty-state h3 {
-      color: var(--uw-navy);
-      font-size: 18px;
+      font-size: 13.5px;
     }
 
     .source-tag {
@@ -283,12 +319,12 @@
       margin-bottom: 12px;
     }
 
-    .vignette-text {
+    .vignette-text, .explanation-body {
       white-space: pre-wrap;
       margin-bottom: 14px;
     }
 
-    .vignette-text mark {
+    .vignette-text mark, .explanation-body mark {
       background: var(--uw-highlight);
       padding: 0 2px;
       border-radius: 2px;
@@ -550,8 +586,8 @@
 
     .rich-paste-box {
       width: 100%;
-      min-height: 220px;
-      max-height: 340px;
+      min-height: 190px;
+      max-height: 300px;
       overflow-y: auto;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -588,22 +624,8 @@
     }
     .btn-primary-dark { background: var(--uw-navy); color: #fff; }
     .btn-primary-dark:hover { background: var(--uw-navy-dark); }
-    .btn-accent { background: #1d4ed8; color: #fff; }
-    .btn-accent:hover { background: #1e40af; }
     .btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--uw-text); }
     .btn-secondary:hover { background: #f1f5f9; }
-    .btn-danger { background: #fff; border-color: #fca5a5; color: var(--uw-red); }
-    .btn-danger:hover { background: var(--uw-red-bg); }
-
-    .format-hint {
-      background: #f8fafc;
-      border: 1px solid var(--uw-border);
-      border-radius: 5px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      color: var(--uw-muted);
-      line-height: 1.5;
-    }
 
     .lightbox-img {
       max-width: 100%;
@@ -613,7 +635,8 @@
       margin: 0 auto;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
+      .home-grid { grid-template-columns: 1fr; }
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
       .meta-row-3 { grid-template-columns: 1fr; }
@@ -625,17 +648,17 @@
   <header class="uw-header">
     <div class="uw-header-left">
       <span class="brand-badge">PathQBank</span>
-      <span class="item-indicator" id="itemIndicator">Item 0 of 0</span>
-      <label class="flag-label">
+      <button class="toolbar-btn" id="homeBtn" onclick="showHomeView()">Home</button>
+      <span class="item-indicator" id="itemIndicator">Home</span>
+      <label class="flag-label hidden" id="flagLabelWrap">
         <input type="checkbox" id="flagCheckbox" onchange="toggleFlag()" />
         <span>Mark</span>
       </label>
     </div>
 
     <div class="uw-header-center">
-      <button class="toolbar-btn primary" onclick="openImportModal()">+ Paste Questions</button>
       <button class="toolbar-btn" onclick="openLabsModal()">Lab Values</button>
-      <button class="toolbar-btn" onclick="clearHighlights()">Clear Highlights</button>
+      <button class="toolbar-btn hidden" id="clearHighlightsBtn" onclick="clearHighlights()">Clear Highlights</button>
     </div>
 
     <div class="uw-header-right">
@@ -646,58 +669,16 @@
     </div>
   </header>
 
-  <div class="filter-bar">
-    <div class="filter-group">
-      <span class="filter-label">Block:</span>
-      <select id="blockSelect" class="bar-select" onchange="selectBlock(this.value)"></select>
-      <button class="mini-icon-btn" id="renameBlockBtn" onclick="renameCurrentBlock()" title="Rename active block">Rename</button>
-      <button class="mini-icon-btn danger" id="deleteBlockBtn" onclick="deleteCurrentBlock()" title="Delete active block">Delete</button>
-    </div>
-
-    <div class="filter-group">
-      <span class="filter-label">Status:</span>
-      <button class="filter-pill active" data-status="all" onclick="setStatusFilter('all')">All (0)</button>
-      <button class="filter-pill" data-status="correct" onclick="setStatusFilter('correct')">Correct (0)</button>
-      <button class="filter-pill" data-status="incorrect" onclick="setStatusFilter('incorrect')">Incorrect (0)</button>
-      <button class="filter-pill" data-status="unanswered" onclick="setStatusFilter('unanswered')">Unanswered (0)</button>
-      <button class="filter-pill" data-status="flagged" onclick="setStatusFilter('flagged')">Flagged (0)</button>
-    </div>
-
-    <div class="filter-group">
-      <span class="filter-label">Topic:</span>
-      <select id="topicFilterSelect" class="bar-select" onchange="setTopicFilter(this.value)">
-        <option value="all">All Topics (0)</option>
-      </select>
-      <button class="filter-pill hidden" id="resetFiltersBtn" onclick="resetFilters()">Reset Filters</button>
-    </div>
-
-    <div class="save-badge">
-      <span id="storageStatus">Auto-saved</span>
-    </div>
-  </div>
-
-  <div class="workspace">
-    <aside class="q-sidebar" id="qSidebar"></aside>
-    <main class="split-container" id="mainContainer"></main>
-  </div>
-
-  <footer class="uw-footer">
-    <div>
-      <span id="scoreSummary">Score: 0 / 0 (0%)</span>
-    </div>
-    <div style="display:flex; gap:10px;">
-      <button class="toolbar-btn" id="prevBtn" onclick="navigate(-1)" disabled>◀ Previous</button>
-      <button class="toolbar-btn" id="nextBtn" onclick="navigate(1)" disabled>Next ▶</button>
-    </div>
-  </footer>
-
-  <div class="modal-backdrop hidden" id="importModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Paste OpenEvidence / PathologyOutlines / Doximity Questions</h2>
-        <button class="toolbar-btn" onclick="closeImportModal()">✕ Close</button>
-      </div>
-      <div class="modal-body">
+  <section class="home-view" id="homeView">
+    <div class="home-grid">
+      <div class="home-card">
+        <div class="home-card-header">
+          <div>
+            <div class="home-card-title">Paste &amp; Create Block</div>
+            <div class="home-subtext">Paste from OpenEvidence, PathologyOutlines, or Doximity (preserves inline images)</div>
+          </div>
+          <button class="btn-action btn-secondary" onclick="loadSampleQuestions()">Load Sample</button>
+        </div>
 
         <div class="meta-row-3">
           <div>
@@ -710,17 +691,17 @@
             </select>
           </div>
           <div>
-            <label class="field-label">New Block Name (For "Start New Block")</label>
-            <input type="text" id="blockNameInput" placeholder="Auto-named if blank (e.g., Hematopathology — Dec 6)" />
+            <label class="field-label">New Block Name</label>
+            <input type="text" id="blockNameInput" placeholder="Auto-named if blank" />
           </div>
           <div>
-            <label class="field-label">Question Topic Tag (Used for Filtering)</label>
-            <input type="text" id="topicInput" placeholder="e.g., Hematopathology, GI (blank uses Reference:)" />
+            <label class="field-label">Question Topic Tag</label>
+            <input type="text" id="topicInput" placeholder="e.g., Hematopathology (blank uses Reference:)" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Paste Questions (Preserves Inline Images &amp; Auto-Saves to Browser)</label>
+          <label class="field-label">Paste Questions</label>
           <div
             id="pasteInput"
             class="rich-paste-box"
@@ -729,33 +710,48 @@
           ></div>
         </div>
 
-        <div class="format-hint">
-          <strong>Multiple Saved Blocks:</strong> Click <strong>Start New Saved Block</strong> to create a dedicated, separately tracked UWorld block while keeping all prior blocks saved in your browser. Switch between individual blocks or view <strong>All Saved Blocks</strong> combined from the top bar.
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-action btn-primary-dark" onclick="handleImport('new')">
-              + Start New Saved Block
-            </button>
-            <button class="btn-action btn-accent" id="appendBlockBtn" onclick="handleImport('append')">
-              Append to Current Block
-            </button>
-            <button class="btn-action btn-secondary" id="replaceBlockBtn" onclick="handleImport('replace')">
-              Replace Current Block
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn-action btn-primary-dark" onclick="createBlockFromPaste()">
+              Start Block
             </button>
             <button class="btn-action btn-secondary" onclick="clearPasteBox()">
               Clear Box
             </button>
-            <button class="btn-action btn-secondary" onclick="loadSampleQuestions()">
-              Load Sample
-            </button>
           </div>
           <span id="importStatus" style="color:var(--uw-red); font-size:12.5px; font-weight:600;"></span>
         </div>
+      </div>
 
+      <div class="home-card">
+        <div class="home-card-header">
+          <div>
+            <div class="home-card-title">Choose a Saved Block</div>
+            <div class="home-subtext">Select a block to start answering questions</div>
+          </div>
+          <button class="mini-icon-btn remediate" id="remediationBlockBtn" onclick="createRemediationBlock()">+ Remediation (0)</button>
+        </div>
+
+        <div class="block-list" id="homeBlockList"></div>
       </div>
     </div>
+  </section>
+
+  <div class="test-view hidden" id="testView">
+    <div class="workspace">
+      <aside class="q-sidebar" id="qSidebar"></aside>
+      <main class="split-container" id="mainContainer"></main>
+    </div>
+
+    <footer class="uw-footer">
+      <div>
+        <span id="scoreSummary">Score: 0 / 0 (0%)</span>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="toolbar-btn" id="prevBtn" onclick="navigate(-1)" disabled>◀ Previous</button>
+        <button class="toolbar-btn" id="nextBtn" onclick="navigate(1)" disabled>Next ▶</button>
+      </div>
+    </footer>
   </div>
 
   <div class="modal-backdrop hidden" id="labsModal">
@@ -802,26 +798,10 @@
     const LEGACY_STORAGE_KEY_V1 = "pathqbank_state_v1";
     const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"];
 
-    /**
-     * Each block: {
-     *   id: string,
-     *   name: string,
-     *   createdAt: string,
-     *   secondsElapsed: number,
-     *   currentIndex: number,
-     *   questions: Question[]
-     * }
-     */
     let blocks = [];
-    let activeBlockId = "ALL"; // Block ID or "ALL"
-    let allModeIndex = 0;      // Used when activeBlockId === "ALL"
-    let allModeSeconds = 0;
+    let activeBlockId = null;
+    let currentView = "home"; // "home" | "test"
     let timerInterval = null;
-
-    let filterState = {
-      status: "all", // "all" | "correct" | "incorrect" | "unanswered" | "flagged"
-      topic: "all"
-    };
 
     document.addEventListener("mouseup", highlightSelection);
 
@@ -880,46 +860,151 @@
       }
     }
 
+    function formatExplanationText(rawExp) {
+      const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+      if (!text) return "";
+
+      let spaced = text.replace(
+        /([.!?])\s+(?=(?:Option\s+)?\(?[A-F1-6]\)?(?:[\.\):]|\s+(?:is|are|was|were)\b))/gi,
+        "$1\n\n"
+      );
+
+      const lines = spaced.split("\n");
+      const out = [];
+      const optionStartRe = /^(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:[\.\):]|\s+(?:is|are|was|were)\b)/i;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (out.length > 0 && out[out.length - 1] !== "") {
+            out.push("");
+          }
+          continue;
+        }
+
+        if (optionStartRe.test(line) && out.length > 0 && out[out.length - 1] !== "") {
+          out.push("");
+        }
+        out.push(line);
+      }
+
+      return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
     function getActiveBlock() {
-      if (activeBlockId === "ALL") return null;
+      if (!activeBlockId) return null;
       return blocks.find(b => b.id === activeBlockId) || null;
     }
 
-    // Returns flat list of entries in the active scope: { q, block, localIdx }
-    function getScopedEntries() {
-      if (activeBlockId === "ALL") {
-        const entries = [];
-        blocks.forEach(block => {
-          block.questions.forEach((q, localIdx) => {
-            entries.push({ q, block, localIdx });
-          });
-        });
-        return entries;
-      }
-      const blk = getActiveBlock();
-      if (!blk) return [];
-      return blk.questions.map((q, localIdx) => ({ q, block: blk, localIdx }));
-    }
-
-    function getScopedIndex() {
-      if (activeBlockId === "ALL") return allModeIndex;
-      const blk = getActiveBlock();
-      return blk ? blk.currentIndex : 0;
-    }
-
-    function setScopedIndex(idx) {
-      if (activeBlockId === "ALL") {
-        allModeIndex = idx;
-      } else {
-        const blk = getActiveBlock();
-        if (blk) blk.currentIndex = idx;
-      }
-    }
-
     function getActiveSeconds() {
-      if (activeBlockId === "ALL") return allModeSeconds;
+      if (currentView !== "test") return 0;
       const blk = getActiveBlock();
       return blk ? (blk.secondsElapsed || 0) : 0;
+    }
+
+    function isMissedOrFlagged(q) {
+      const isIncorrect = Boolean(q.submitted && q.selectedIndex !== q.correctIndex);
+      return isIncorrect || Boolean(q.flagged);
+    }
+
+    function collectMissedOrFlaggedQuestions() {
+      const seen = new Set();
+      const collected = [];
+
+      blocks.forEach(block => {
+        block.questions.forEach(q => {
+          if (!isMissedOrFlagged(q)) return;
+          const dedupeKey = `${(q.vignette || "").trim()}||${(q.choices || []).join("|")}`;
+          if (seen.has(dedupeKey)) return;
+          seen.add(dedupeKey);
+
+          collected.push({
+            source: q.source || "OpenEvidence",
+            topic: (q.topic || "Pathology Review").trim(),
+            vignette: q.vignette,
+            vignetteHtml: q.vignetteHtml || escapeHtml(q.vignette),
+            vignetteImages: Array.isArray(q.vignetteImages) ? [...q.vignetteImages] : [],
+            choices: [...(q.choices || [])],
+            correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
+            explanation: q.explanation || "",
+            explanationHtml: q.explanationHtml || escapeHtml(formatExplanationText(q.explanation || "")),
+            explanationImages: Array.isArray(q.explanationImages) ? [...q.explanationImages] : [],
+            educationalObjective: q.educationalObjective || "",
+            markersToMemorize: q.markersToMemorize || "",
+            selectedIndex: null,
+            submitted: false,
+            flagged: false,
+            struck: new Set()
+          });
+        });
+      });
+
+      return collected;
+    }
+
+    function createRemediationBlock() {
+      const remediationQs = collectMissedOrFlaggedQuestions();
+      if (remediationQs.length === 0) return;
+
+      const defaultTitle = `Remediation: Missed & Flagged (${formatShortDate(new Date().toISOString())})`;
+      const customTitle = prompt("Name for your new remediation block:", defaultTitle);
+      if (customTitle === null) return;
+
+      const newBlock = {
+        id: generateId(),
+        name: (customTitle.trim() || defaultTitle),
+        createdAt: new Date().toISOString(),
+        secondsElapsed: 0,
+        currentIndex: 0,
+        questions: remediationQs
+      };
+
+      blocks.push(newBlock);
+      saveState();
+      launchBlock(newBlock.id);
+    }
+
+    function launchBlock(blockId) {
+      const blk = blocks.find(b => b.id === blockId);
+      if (!blk || blk.questions.length === 0) return;
+      activeBlockId = blk.id;
+      currentView = "test";
+      startTimer();
+      saveState();
+      renderView();
+    }
+
+    function showHomeView() {
+      currentView = "home";
+      updateTimerDisplay();
+      saveState();
+      renderView();
+    }
+
+    function renameBlock(blockId) {
+      const blk = blocks.find(b => b.id === blockId);
+      if (!blk) return;
+      const nextName = prompt("Rename this saved block:", blk.name);
+      if (nextName && nextName.trim()) {
+        blk.name = nextName.trim();
+        saveState();
+        renderHome();
+      }
+    }
+
+    function deleteBlock(blockId) {
+      const blk = blocks.find(b => b.id === blockId);
+      if (!blk) return;
+      const ok = confirm(`Delete "${blk.name}" (${blk.questions.length} questions)?`);
+      if (!ok) return;
+
+      blocks = blocks.filter(b => b.id !== blockId);
+      if (activeBlockId === blockId) {
+        activeBlockId = blocks.length > 0 ? blocks[0].id : null;
+        currentView = "home";
+      }
+      saveState();
+      renderView();
     }
 
     function serializeQuestion(q) {
@@ -932,6 +1017,7 @@
         choices: q.choices,
         correctIndex: q.correctIndex,
         explanation: q.explanation,
+        explanationHtml: q.explanationHtml,
         explanationImages: q.explanationImages || [],
         educationalObjective: q.educationalObjective || "",
         markersToMemorize: q.markersToMemorize || "",
@@ -957,28 +1043,13 @@
           version: 2,
           savedAt: new Date().toISOString(),
           activeBlockId,
-          allModeIndex,
-          allModeSeconds,
-          filterState,
+          currentView,
           blocks: serializedBlocks
         };
 
-        const jsonStr = JSON.stringify(payload);
-        localStorage.setItem(STORAGE_KEY_V2, jsonStr);
-
-        const totalQs = blocks.reduce((acc, b) => acc + b.questions.length, 0);
-        const kb = Math.round(jsonStr.length / 1024);
-        const statusEl = document.getElementById("storageStatus");
-        if (statusEl) {
-          statusEl.textContent = `Saved (${blocks.length} blk, ${totalQs} Q • ${kb} KB)`;
-          statusEl.style.color = "var(--uw-muted)";
-        }
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(payload));
       } catch (err) {
-        const statusEl = document.getElementById("storageStatus");
-        if (statusEl) {
-          statusEl.textContent = "Storage full — Export JSON & delete old block";
-          statusEl.style.color = "var(--uw-red)";
-        }
+        // Ignore storage quota errors in silent background save
       }
     }
 
@@ -1001,21 +1072,15 @@
             }).filter(b => b.questions.length > 0);
 
             if (blocks.length > 0) {
-              activeBlockId = parsed.activeBlockId === "ALL" || blocks.some(b => b.id === parsed.activeBlockId)
+              activeBlockId = blocks.some(b => b.id === parsed.activeBlockId)
                 ? parsed.activeBlockId
                 : blocks[0].id;
-              allModeIndex = Number.isFinite(parsed.allModeIndex) ? parsed.allModeIndex : 0;
-              allModeSeconds = Number.isFinite(parsed.allModeSeconds) ? parsed.allModeSeconds : 0;
-              if (parsed.filterState) {
-                filterState.status = parsed.filterState.status || "all";
-                filterState.topic = parsed.filterState.topic || "all";
-              }
+              currentView = parsed.currentView === "test" ? "test" : "home";
               return true;
             }
           }
         }
 
-        // Migrate legacy v1 flat storage into Block 1
         const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY_V1);
         if (rawV1) {
           const parsedV1 = JSON.parse(rawV1);
@@ -1032,10 +1097,7 @@
             };
             blocks = [migratedBlock];
             activeBlockId = migratedBlock.id;
-            if (parsedV1.filterState) {
-              filterState.status = parsedV1.filterState.status || "all";
-              filterState.topic = parsedV1.filterState.topic || "all";
-            }
+            currentView = "home";
             saveState();
             localStorage.removeItem(LEGACY_STORAGE_KEY_V1);
             return true;
@@ -1045,167 +1107,6 @@
         return false;
       }
       return false;
-    }
-
-    function selectBlock(blockId) {
-      activeBlockId = blockId;
-      updateTimerDisplay();
-      saveState();
-      renderAll();
-    }
-
-    function renameCurrentBlock() {
-      const blk = getActiveBlock();
-      if (!blk) return;
-      const nextName = prompt("Rename this saved block:", blk.name);
-      if (nextName && nextName.trim()) {
-        blk.name = nextName.trim();
-        saveState();
-        renderAll();
-      }
-    }
-
-    function deleteCurrentBlock() {
-      const blk = getActiveBlock();
-      if (!blk) return;
-      const ok = confirm(`Delete "${blk.name}" (${blk.questions.length} questions)? Other saved blocks will remain untouched.`);
-      if (!ok) return;
-
-      blocks = blocks.filter(b => b.id !== blk.id);
-      if (blocks.length === 0) {
-        activeBlockId = "ALL";
-        allModeIndex = 0;
-        allModeSeconds = 0;
-      } else {
-        activeBlockId = blocks[blocks.length - 1].id;
-      }
-      saveState();
-      renderAll();
-    }
-
-    function matchesFilters(q) {
-      if (filterState.topic !== "all" && (q.topic || "Pathology Review") !== filterState.topic) {
-        return false;
-      }
-      switch (filterState.status) {
-        case "correct":
-          return q.submitted && q.selectedIndex === q.correctIndex;
-        case "incorrect":
-          return q.submitted && q.selectedIndex !== q.correctIndex;
-        case "unanswered":
-          return !q.submitted;
-        case "flagged":
-          return Boolean(q.flagged);
-        default:
-          return true;
-      }
-    }
-
-    function getFilteredScopedIndices(scopedEntries) {
-      const indices = [];
-      for (let i = 0; i < scopedEntries.length; i++) {
-        if (matchesFilters(scopedEntries[i].q)) indices.push(i);
-      }
-      return indices;
-    }
-
-    function setStatusFilter(status) {
-      filterState.status = status;
-      const scoped = getScopedEntries();
-      const filtered = getFilteredScopedIndices(scoped);
-      const cur = getScopedIndex();
-      if (filtered.length > 0 && !filtered.includes(cur)) {
-        setScopedIndex(filtered[0]);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function setTopicFilter(topic) {
-      filterState.topic = topic;
-      const scoped = getScopedEntries();
-      const filtered = getFilteredScopedIndices(scoped);
-      const cur = getScopedIndex();
-      if (filtered.length > 0 && !filtered.includes(cur)) {
-        setScopedIndex(filtered[0]);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function resetFilters() {
-      filterState.status = "all";
-      filterState.topic = "all";
-      saveState();
-      renderAll();
-    }
-
-    function updateFilterBar(scopedEntries) {
-      const blockSelect = document.getElementById("blockSelect");
-      const totalAllQs = blocks.reduce((acc, b) => acc + b.questions.length, 0);
-
-      let blockOptionsHtml = blocks.map((b, idx) => {
-        const answered = b.questions.filter(q => q.submitted).length;
-        return `<option value="${escapeHtml(b.id)}">Block ${idx + 1}: ${escapeHtml(b.name)} (${answered}/${b.questions.length})</option>`;
-      }).join("");
-
-      blockOptionsHtml += `<option value="ALL">All Saved Blocks Combined (${totalAllQs})</option>`;
-      blockSelect.innerHTML = blockOptionsHtml;
-      blockSelect.value = activeBlockId;
-
-      const hasSingleBlockSelected = Boolean(getActiveBlock());
-      document.getElementById("renameBlockBtn").disabled = !hasSingleBlockSelected;
-      document.getElementById("deleteBlockBtn").disabled = !hasSingleBlockSelected;
-
-      const counts = {
-        all: scopedEntries.length,
-        correct: 0,
-        incorrect: 0,
-        unanswered: 0,
-        flagged: 0
-      };
-      const topicCounts = new Map();
-
-      scopedEntries.forEach(({ q }) => {
-        if (q.submitted) {
-          if (q.selectedIndex === q.correctIndex) counts.correct++;
-          else counts.incorrect++;
-        } else {
-          counts.unanswered++;
-        }
-        if (q.flagged) counts.flagged++;
-
-        const t = (q.topic || "Pathology Review").trim();
-        topicCounts.set(t, (topicCounts.get(t) || 0) + 1);
-      });
-
-      const labels = {
-        all: `All (${counts.all})`,
-        correct: `Correct (${counts.correct})`,
-        incorrect: `Incorrect (${counts.incorrect})`,
-        unanswered: `Unanswered (${counts.unanswered})`,
-        flagged: `Flagged (${counts.flagged})`
-      };
-
-      document.querySelectorAll(".filter-pill[data-status]").forEach(btn => {
-        const st = btn.getAttribute("data-status");
-        btn.textContent = labels[st] || st;
-        btn.classList.toggle("active", filterState.status === st);
-      });
-
-      const topicSelect = document.getElementById("topicFilterSelect");
-      const sortedTopics = Array.from(topicCounts.keys()).sort((a, b) => a.localeCompare(b));
-      if (filterState.topic !== "all" && !topicCounts.has(filterState.topic)) {
-        filterState.topic = "all";
-      }
-
-      topicSelect.innerHTML = `<option value="all">All Topics (${scopedEntries.length})</option>` +
-        sortedTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${topicCounts.get(t)})</option>`).join("");
-      topicSelect.value = filterState.topic;
-
-      const resetBtn = document.getElementById("resetFiltersBtn");
-      const isFiltered = filterState.status !== "all" || filterState.topic !== "all";
-      resetBtn.classList.toggle("hidden", !isFiltered);
     }
 
     function normalizeWs(str) {
@@ -1233,16 +1134,6 @@
       return null;
     }
 
-    function openImportModal() {
-      document.getElementById("importStatus").textContent = "";
-      const hasActiveSingleBlock = Boolean(getActiveBlock());
-      document.getElementById("appendBlockBtn").disabled = !hasActiveSingleBlock;
-      document.getElementById("replaceBlockBtn").disabled = !hasActiveSingleBlock;
-      document.getElementById("importModal").classList.remove("hidden");
-    }
-    function closeImportModal() {
-      document.getElementById("importModal").classList.add("hidden");
-    }
     function clearPasteBox() {
       document.getElementById("pasteInput").innerHTML = "";
     }
@@ -1559,10 +1450,10 @@
 
         const cleanVignette = vignetteLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
         if ((cleanVignette || vignetteImages.length > 0) && choices.length >= 2) {
-          const joinedExp = explanationLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+          const formattedExp = formatExplanationText(explanationLines.join("\n")) || "No detailed explanation detected.";
 
-          if (!correctLetter && joinedExp) {
-            const firstToken = joinedExp.match(/^(?:The\s+(?:correct\s+)?answer\s+is\s+)?\(?([A-F1-6])\)?[\.\):]/i);
+          if (!correctLetter && formattedExp) {
+            const firstToken = formattedExp.match(/^(?:The\s+(?:correct\s+)?answer\s+is\s+)?\(?([A-F1-6])\)?[\.\):]/i);
             if (firstToken) {
               correctLetter = normalizeChoiceLetter(firstToken[1]);
             }
@@ -1586,7 +1477,7 @@
             vignetteImages,
             choices,
             correctIndex,
-            explanation: joinedExp || "No detailed explanation detected.",
+            explanation: formattedExp,
             explanationImages,
             educationalObjective: objectiveLines.join(" ").trim(),
             markersToMemorize: markersLines.join("\n").trim()
@@ -1609,17 +1500,20 @@
           return trimmed;
         });
 
-        const hasSavedHtml = preserveProgress && typeof q.vignetteHtml === "string" && q.vignetteHtml.length > 0;
+        const formattedExp = formatExplanationText(q.explanation || "");
+        const hasSavedVignetteHtml = preserveProgress && typeof q.vignetteHtml === "string" && q.vignetteHtml.length > 0;
+        const hasSavedExpHtml = preserveProgress && typeof q.explanationHtml === "string" && q.explanationHtml.length > 0;
 
         return {
           source: q.source || defaultSource,
           topic: (q.topic || defaultTopic || "Pathology Review").trim(),
           vignette: q.vignette,
-          vignetteHtml: hasSavedHtml ? q.vignetteHtml : escapeHtml(q.vignette),
+          vignetteHtml: hasSavedVignetteHtml ? q.vignetteHtml : escapeHtml(q.vignette),
           vignetteImages: Array.isArray(q.vignetteImages) ? q.vignetteImages : [],
           choices: normalizedChoices,
           correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
-          explanation: q.explanation || "",
+          explanation: formattedExp,
+          explanationHtml: hasSavedExpHtml ? q.explanationHtml : escapeHtml(formattedExp),
           explanationImages: Array.isArray(q.explanationImages) ? q.explanationImages : [],
           educationalObjective: q.educationalObjective || "",
           markersToMemorize: q.markersToMemorize || "",
@@ -1637,15 +1531,14 @@
       return `${inferredTopic} (${formatShortDate(new Date().toISOString())})`;
     }
 
-    // mode: 'new' | 'append' | 'replace'
-    function handleImport(mode) {
+    function createBlockFromPaste() {
       const pasteEl = document.getElementById("pasteInput");
       const rawText = normalizeWs(pasteEl.innerText || "").trim();
       const statusEl = document.getElementById("importStatus");
       statusEl.textContent = "";
 
       if (!rawText && pasteEl.querySelectorAll("img").length === 0) {
-        statusEl.textContent = "Paste your OpenEvidence, PathologyOutlines, or Doximity questions first.";
+        statusEl.textContent = "Paste questions first.";
         return;
       }
 
@@ -1663,44 +1556,26 @@
       if (extracted.length === 0) {
         const qCount = (rawText.match(/\bQuestion\s*\d+\b/gi) || []).length;
         statusEl.textContent = qCount > 0
-          ? `Detected ${qCount} "Question" header(s), but could not match at least 2 choices (1.–5. or A–E) per item.`
+          ? `Detected ${qCount} "Question" header(s), but could not match at least 2 choices per item.`
           : "Could not detect questions with choices. Check formatting and try again.";
         return;
       }
 
       const hydrated = hydrateQuestions(extracted, defaultSource, defaultTopic, isJsonRestore);
-      const activeBlk = getActiveBlock();
+      const newBlock = {
+        id: generateId(),
+        name: buildAutoBlockName(customBlockName, rawTopicInput, hydrated, defaultSource),
+        createdAt: new Date().toISOString(),
+        secondsElapsed: 0,
+        currentIndex: 0,
+        questions: hydrated
+      };
 
-      if (mode === "append" && activeBlk) {
-        const startIdx = activeBlk.questions.length;
-        activeBlk.questions = activeBlk.questions.concat(hydrated);
-        activeBlk.currentIndex = startIdx;
-      } else if (mode === "replace" && activeBlk) {
-        activeBlk.questions = hydrated;
-        activeBlk.currentIndex = 0;
-        activeBlk.secondsElapsed = 0;
-        if (customBlockName) activeBlk.name = customBlockName;
-      } else {
-        // 'new' (or fallback if no single block is currently active)
-        const newBlock = {
-          id: generateId(),
-          name: buildAutoBlockName(customBlockName, rawTopicInput, hydrated, defaultSource),
-          createdAt: new Date().toISOString(),
-          secondsElapsed: 0,
-          currentIndex: 0,
-          questions: hydrated
-        };
-        blocks.push(newBlock);
-        activeBlockId = newBlock.id;
-      }
-
-      filterState = { status: "all", topic: "all" };
+      blocks.push(newBlock);
       document.getElementById("blockNameInput").value = "";
       pasteEl.innerHTML = "";
-      startTimer();
       saveState();
-      closeImportModal();
-      renderAll();
+      launchBlock(newBlock.id);
     }
 
     function renderImagesHtml(images, labelPrefix) {
@@ -1744,7 +1619,7 @@
             "D. Chronic alcoholism"
           ],
           correctIndex: 2,
-          explanation: "C. Acute pneumonia",
+          explanation: "C is correct because sterile lung cultures grew Klebsiella pneumoniae with histologic acute pneumonia causing death. A is incorrect because acute alcohol intoxication is unsupported without lethal toxicology. B is incorrect because chronic alcohol use is a risk factor rather than the immediate cause of death. D is incorrect because chronic alcoholism alone does not explain the acute purulent pneumonia.",
           explanationImages: [],
           educationalObjective: "",
           markersToMemorize: ""
@@ -1761,31 +1636,20 @@
         questions: hydrated
       };
       blocks.push(newBlock);
-      activeBlockId = newBlock.id;
-      filterState = { status: "all", topic: "all" };
-      startTimer();
       saveState();
-      closeImportModal();
-      renderAll();
+      launchBlock(newBlock.id);
     }
 
     function startTimer() {
       if (timerInterval) clearInterval(timerInterval);
       updateTimerDisplay();
       timerInterval = setInterval(() => {
-        const scoped = getScopedEntries();
-        if (scoped.length === 0) return;
+        if (currentView !== "test") return;
         const blk = getActiveBlock();
-        let nextSec = 0;
-        if (blk) {
-          blk.secondsElapsed = (blk.secondsElapsed || 0) + 1;
-          nextSec = blk.secondsElapsed;
-        } else {
-          allModeSeconds++;
-          nextSec = allModeSeconds;
-        }
+        if (!blk || blk.questions.length === 0) return;
+        blk.secondsElapsed = (blk.secondsElapsed || 0) + 1;
         updateTimerDisplay();
-        if (nextSec % 15 === 0) {
+        if (blk.secondsElapsed % 15 === 0) {
           saveState();
         }
       }, 1000);
@@ -1798,79 +1662,108 @@
       document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
     }
 
-    function renderAll() {
-      const scopedEntries = getScopedEntries();
-      updateFilterBar(scopedEntries);
-      const filteredIndices = getFilteredScopedIndices(scopedEntries);
-      const curIdx = getScopedIndex();
+    function renderView() {
+      const isTest = currentView === "test" && Boolean(getActiveBlock());
+      document.getElementById("homeView").classList.toggle("hidden", isTest);
+      document.getElementById("testView").classList.toggle("hidden", !isTest);
+      document.getElementById("flagLabelWrap").classList.toggle("hidden", !isTest);
+      document.getElementById("clearHighlightsBtn").classList.toggle("hidden", !isTest);
 
-      if (filteredIndices.length > 0 && !filteredIndices.includes(curIdx)) {
-        setScopedIndex(filteredIndices[0]);
+      if (isTest) {
+        renderTestWorkspace();
+      } else {
+        renderHome();
       }
-
-      renderSidebar(scopedEntries, filteredIndices);
-      renderQuestion(scopedEntries, filteredIndices);
-      updateHeaderFooter(scopedEntries, filteredIndices);
     }
 
-    function renderSidebar(scopedEntries, filteredIndices) {
+    function renderHome() {
+      document.getElementById("itemIndicator").textContent = "Home";
+      updateTimerDisplay();
+
+      const remediationCount = collectMissedOrFlaggedQuestions().length;
+      const remBtn = document.getElementById("remediationBlockBtn");
+      remBtn.textContent = `+ Remediation (${remediationCount})`;
+      remBtn.disabled = remediationCount === 0;
+
+      const listEl = document.getElementById("homeBlockList");
+      if (blocks.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            No saved blocks yet. Paste questions on the left or click <strong>Load Sample</strong> to start.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = blocks.map((b, idx) => {
+        const total = b.questions.length;
+        const answered = b.questions.filter(q => q.submitted).length;
+        const correct = b.questions.filter(q => q.submitted && q.selectedIndex === q.correctIndex).length;
+        const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+        const topics = Array.from(new Set(b.questions.map(q => q.topic || "Pathology Review")));
+        const topicSummary = topics.slice(0, 2).join(", ") + (topics.length > 2 ? ` +${topics.length - 2}` : "");
+
+        return `
+          <div class="block-item">
+            <div>
+              <div class="block-item-title">Block ${idx + 1}: ${escapeHtml(b.name)}</div>
+              <div class="block-item-meta">${total} Qs • ${answered} answered • ${correct}/${answered} (${pct}%) • ${escapeHtml(topicSummary)}</div>
+            </div>
+            <div class="block-item-actions">
+              <button class="mini-icon-btn launch" onclick="launchBlock('${escapeHtml(b.id)}')">Start</button>
+              <button class="mini-icon-btn" onclick="renameBlock('${escapeHtml(b.id)}')" title="Rename block">Rename</button>
+              <button class="mini-icon-btn danger" onclick="deleteBlock('${escapeHtml(b.id)}')" title="Delete block">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTestWorkspace() {
+      const blk = getActiveBlock();
+      if (!blk || blk.questions.length === 0) {
+        showHomeView();
+        return;
+      }
+
+      const curIdx = Math.min(Math.max(0, blk.currentIndex || 0), blk.questions.length - 1);
+      blk.currentIndex = curIdx;
+
+      renderSidebar(blk, curIdx);
+      renderQuestion(blk, curIdx);
+      updateHeaderFooter(blk, curIdx);
+      updateTimerDisplay();
+    }
+
+    function renderSidebar(blk, curIdx) {
       const sidebar = document.getElementById("qSidebar");
       sidebar.innerHTML = "";
-      const curIdx = getScopedIndex();
 
-      filteredIndices.forEach(scopedIdx => {
-        const { q, block } = scopedEntries[scopedIdx];
+      blk.questions.forEach((q, idx) => {
         const btn = document.createElement("button");
         btn.className = "q-num-btn";
-        if (scopedIdx === curIdx) btn.classList.add("active");
+        if (idx === curIdx) btn.classList.add("active");
         if (q.flagged) btn.classList.add("flagged");
         if (q.submitted) {
           btn.classList.add(q.selectedIndex === q.correctIndex ? "correct" : "incorrect");
         }
-        btn.textContent = scopedIdx + 1;
-        btn.title = `#${scopedIdx + 1} • ${block.name} • ${q.topic || "Pathology Review"}`;
+        btn.textContent = idx + 1;
         btn.onclick = () => {
-          setScopedIndex(scopedIdx);
+          blk.currentIndex = idx;
           saveState();
-          renderAll();
+          renderTestWorkspace();
         };
         sidebar.appendChild(btn);
       });
     }
 
-    function renderQuestion(scopedEntries, filteredIndices) {
+    function renderQuestion(blk, curIdx) {
       const container = document.getElementById("mainContainer");
+      const q = blk.questions[curIdx];
+      if (!q) return;
 
-      if (blocks.length === 0 || scopedEntries.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <h3>No Saved Blocks Yet</h3>
-            <p>Paste questions from OpenEvidence, PathologyOutlines, or Doximity to start your first saved block.</p>
-            <button class="btn-action btn-primary-dark" onclick="openImportModal()">+ Paste Questions</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (filteredIndices.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <h3>No Questions Match Current Filter</h3>
-            <p>Adjust the status pills or topic dropdown above, or reset filters to view all ${scopedEntries.length} items in this view.</p>
-            <button class="btn-action btn-secondary" onclick="resetFilters()">Reset Filters</button>
-          </div>
-        `;
-        return;
-      }
-
-      const curIdx = getScopedIndex();
-      const currentEntry = scopedEntries[curIdx];
-      if (!currentEntry) return;
-
-      const { q, block } = currentEntry;
       const isCorrect = q.selectedIndex === q.correctIndex;
-      const posInFiltered = filteredIndices.indexOf(curIdx);
-      const hasNextInFilter = posInFiltered !== -1 && posInFiltered < filteredIndices.length - 1;
+      const hasNext = curIdx < blk.questions.length - 1;
 
       const choicesHtml = q.choices.map((choice, idx) => {
         let rowClass = "choice-row";
@@ -1890,13 +1783,15 @@
         `;
       }).join("");
 
+      const expHtmlContent = q.explanationHtml || escapeHtml(formatExplanationText(q.explanation));
+
       const explanationHtml = q.submitted ? `
-        <div class="explanation-panel">
+        <div class="explanation-panel" id="explanationPanel">
           <div class="status-banner ${isCorrect ? "correct" : "incorrect"}">
             ${isCorrect ? "✓ Correct" : `✕ Incorrect — Correct Answer: ${escapeHtml(q.choices[q.correctIndex] || "")}`}
           </div>
           <div class="exp-section-title">Explanation</div>
-          <div style="white-space:pre-wrap;">${escapeHtml(q.explanation)}</div>
+          <div class="explanation-body" id="explanationContent">${expHtmlContent}</div>
           ${renderImagesHtml(q.explanationImages, "Explanation Image")}
           ${q.educationalObjective ? `
             <div class="objective-box">
@@ -1909,14 +1804,13 @@
               <div style="white-space:pre-wrap; font-size:13.5px;">${escapeHtml(q.markersToMemorize)}</div>
             </div>
           ` : ""}
+          <div class="highlight-hint">Tip: Drag across text in the vignette or explanation to highlight in yellow (auto-saved).</div>
         </div>
       ` : "";
 
-      const blockBadgeText = activeBlockId === "ALL" ? ` • ${block.name}` : "";
-
       container.innerHTML = `
         <section class="pane pane-left" id="vignettePane">
-          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)}${escapeHtml(blockBadgeText)} • Q#${curIdx + 1}</span>
+          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)} • Q#${curIdx + 1}</span>
           <div class="vignette-text" id="vignetteContent">${q.vignetteHtml}</div>
           ${renderImagesHtml(q.vignetteImages, "Vignette Image")}
           <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (auto-saved). Click any image to zoom.</div>
@@ -1932,7 +1826,7 @@
               ${q.submitted ? `
                 <button class="btn-action btn-secondary" onclick="resetCurrentQuestion()" title="Clear answer on this question to re-attempt">Re-attempt</button>
               ` : ""}
-              ${q.submitted && hasNextInFilter ? `
+              ${q.submitted && hasNext ? `
                 <button class="btn-action btn-secondary" onclick="navigate(1)">Next Question ▶</button>
               ` : ""}
             </div>
@@ -1943,9 +1837,10 @@
     }
 
     function getActiveQuestion() {
-      const scoped = getScopedEntries();
-      const idx = getScopedIndex();
-      return scoped[idx] ? scoped[idx].q : null;
+      if (currentView !== "test") return null;
+      const blk = getActiveBlock();
+      if (!blk) return null;
+      return blk.questions[blk.currentIndex] || null;
     }
 
     function selectChoice(idx) {
@@ -1953,8 +1848,7 @@
       if (!q || q.submitted) return;
       q.selectedIndex = idx;
       saveState();
-      const scoped = getScopedEntries();
-      renderQuestion(scoped, getFilteredScopedIndices(scoped));
+      renderTestWorkspace();
     }
 
     function toggleStrike(e, idx) {
@@ -1964,8 +1858,7 @@
       if (q.struck.has(idx)) q.struck.delete(idx);
       else q.struck.add(idx);
       saveState();
-      const scoped = getScopedEntries();
-      renderQuestion(scoped, getFilteredScopedIndices(scoped));
+      renderTestWorkspace();
     }
 
     function submitAnswer() {
@@ -1973,7 +1866,7 @@
       if (!q || q.selectedIndex === null || q.submitted) return;
       q.submitted = true;
       saveState();
-      renderAll();
+      renderTestWorkspace();
     }
 
     function resetCurrentQuestion() {
@@ -1982,8 +1875,9 @@
       q.submitted = false;
       q.selectedIndex = null;
       q.struck.clear();
+      q.explanationHtml = escapeHtml(formatExplanationText(q.explanation));
       saveState();
-      renderAll();
+      renderTestWorkspace();
     }
 
     function toggleFlag() {
@@ -1991,62 +1885,40 @@
       if (!q) return;
       q.flagged = document.getElementById("flagCheckbox").checked;
       saveState();
-      renderAll();
+      renderTestWorkspace();
     }
 
     function navigate(delta) {
-      const scoped = getScopedEntries();
-      const filteredIndices = getFilteredScopedIndices(scoped);
-      if (filteredIndices.length === 0) return;
-      const curIdx = getScopedIndex();
-      const pos = filteredIndices.indexOf(curIdx);
-      const nextPos = pos + delta;
-      if (nextPos >= 0 && nextPos < filteredIndices.length) {
-        setScopedIndex(filteredIndices[nextPos]);
+      const blk = getActiveBlock();
+      if (!blk) return;
+      const nextIdx = blk.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < blk.questions.length) {
+        blk.currentIndex = nextIdx;
         saveState();
-        renderAll();
+        renderTestWorkspace();
       }
     }
 
-    function updateHeaderFooter(scopedEntries, filteredIndices) {
-      const total = scopedEntries.length;
-      const filteredTotal = filteredIndices.length;
-      const curIdx = getScopedIndex();
-      const posInFiltered = filteredIndices.indexOf(curIdx);
-      const isFiltered = filterState.status !== "all" || filterState.topic !== "all";
+    function updateHeaderFooter(blk, curIdx) {
+      const total = blk.questions.length;
+      document.getElementById("itemIndicator").textContent = `Item ${curIdx + 1} of ${total}`;
 
-      if (total === 0) {
-        document.getElementById("itemIndicator").textContent = "Item 0 of 0";
-      } else if (filteredTotal === 0) {
-        document.getElementById("itemIndicator").textContent = `0 matching (of ${total})`;
-      } else if (isFiltered) {
-        document.getElementById("itemIndicator").textContent = `Filtered ${posInFiltered + 1} of ${filteredTotal} (Q#${curIdx + 1})`;
-      } else {
-        document.getElementById("itemIndicator").textContent = `Item ${curIdx + 1} of ${total}`;
-      }
+      const activeQ = blk.questions[curIdx];
+      document.getElementById("flagCheckbox").checked = Boolean(activeQ && activeQ.flagged);
+      document.getElementById("prevBtn").disabled = curIdx <= 0;
+      document.getElementById("nextBtn").disabled = curIdx >= total - 1;
 
-      const activeQ = getActiveQuestion();
-      document.getElementById("flagCheckbox").checked = (activeQ && filteredTotal > 0) ? activeQ.flagged : false;
-      document.getElementById("flagCheckbox").disabled = filteredTotal === 0;
-      document.getElementById("prevBtn").disabled = posInFiltered <= 0;
-      document.getElementById("nextBtn").disabled = posInFiltered === -1 || posInFiltered >= filteredTotal - 1;
-
-      const answered = scopedEntries.filter(e => e.q.submitted);
-      const correct = answered.filter(e => e.q.selectedIndex === e.q.correctIndex).length;
+      const answered = blk.questions.filter(q => q.submitted);
+      const correct = answered.filter(q => q.selectedIndex === q.correctIndex).length;
       const pct = answered.length ? Math.round((correct / answered.length) * 100) : 0;
-      const scopeLabel = activeBlockId === "ALL" ? "All Blocks" : "Block";
-      document.getElementById("scoreSummary").textContent = `${scopeLabel} Score: ${correct} / ${answered.length} (${pct}%) • ${total} Qs`;
+      document.getElementById("scoreSummary").textContent = `Score: ${correct} / ${answered.length} (${pct}%)`;
     }
 
-    function highlightSelection() {
-      const q = getActiveQuestion();
-      if (!q) return;
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
-      const container = document.getElementById("vignetteContent");
-      if (!container || !container.contains(sel.anchorNode) || !container.contains(sel.focusNode)) return;
+    function applyHighlightToContainer(container, sel, range) {
+      if (!container || !container.contains(sel.anchorNode) || !container.contains(sel.focusNode)) {
+        return false;
+      }
 
-      const range = sel.getRangeAt(0);
       const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -2062,7 +1934,7 @@
         if (range.intersectsNode(current)) textNodes.push(current);
       }
 
-      if (textNodes.length === 0) return;
+      if (textNodes.length === 0) return false;
 
       textNodes.forEach(node => {
         let startOffset = 0;
@@ -2079,17 +1951,37 @@
       });
 
       sel.removeAllRanges();
-      q.vignetteHtml = container.innerHTML;
-      saveState();
+      return true;
+    }
+
+    function highlightSelection() {
+      const q = getActiveQuestion();
+      if (!q) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+
+      const vignetteEl = document.getElementById("vignetteContent");
+      if (vignetteEl && applyHighlightToContainer(vignetteEl, sel, range)) {
+        q.vignetteHtml = vignetteEl.innerHTML;
+        saveState();
+        return;
+      }
+
+      const expEl = document.getElementById("explanationContent");
+      if (expEl && applyHighlightToContainer(expEl, sel, range)) {
+        q.explanationHtml = expEl.innerHTML;
+        saveState();
+      }
     }
 
     function clearHighlights() {
       const q = getActiveQuestion();
       if (!q) return;
       q.vignetteHtml = escapeHtml(q.vignette);
+      q.explanationHtml = escapeHtml(formatExplanationText(q.explanation));
       saveState();
-      const scoped = getScopedEntries();
-      renderQuestion(scoped, getFilteredScopedIndices(scoped));
+      renderTestWorkspace();
     }
 
     function exportSessionJSON() {
@@ -2146,7 +2038,6 @@
             blocks = blocks.concat(importedBlocks);
             activeBlockId = importedBlocks[importedBlocks.length - 1].id;
           } else {
-            // Support flat array JSON from v1 exports
             const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
             const valid = arr.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
             if (valid.length === 0) {
@@ -2166,10 +2057,8 @@
             activeBlockId = newBlock.id;
           }
 
-          filterState = { status: "all", topic: "all" };
-          startTimer();
           saveState();
-          renderAll();
+          renderView();
         } catch (err) {
           alert("Could not parse JSON file.");
         } finally {
@@ -2184,14 +2073,9 @@
     });
 
     (function init() {
-      const restored = loadState();
-      if (restored) {
-        startTimer();
-        renderAll();
-      } else {
-        renderAll();
-        openImportModal();
-      }
+      loadState();
+      startTimer();
+      renderView();
     })();
   </script>
 </body>
