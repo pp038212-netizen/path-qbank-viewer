@@ -136,6 +136,7 @@
       gap: 10px;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .home-card-title {
@@ -147,6 +148,13 @@
     .home-subtext {
       font-size: 12.5px;
       color: var(--uw-muted);
+    }
+
+    .review-builders {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .block-list {
@@ -214,6 +222,12 @@
       background: #f8fbff;
     }
     .mini-icon-btn.remediate:hover:not(:disabled) { background: var(--uw-light-blue); }
+    .mini-icon-btn.marked {
+      color: #92400e;
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+    .mini-icon-btn.marked:hover:not(:disabled) { background: #fef3c7; }
     .mini-icon-btn.danger {
       color: var(--uw-red);
       border-color: #fca5a5;
@@ -567,6 +581,15 @@
       gap: 10px;
     }
 
+    .append-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
     label.field-label {
       display: block;
       font-size: 12px;
@@ -582,12 +605,13 @@
       border-radius: 5px;
       font-size: 13.5px;
       font-family: inherit;
+      background: #fff;
     }
 
     .rich-paste-box {
       width: 100%;
-      min-height: 190px;
-      max-height: 300px;
+      min-height: 180px;
+      max-height: 280px;
       overflow-y: auto;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -622,10 +646,13 @@
       align-items: center;
       gap: 6px;
     }
+    .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary-dark { background: var(--uw-navy); color: #fff; }
-    .btn-primary-dark:hover { background: var(--uw-navy-dark); }
+    .btn-primary-dark:hover:not(:disabled) { background: var(--uw-navy-dark); }
+    .btn-accent { background: #1d4ed8; color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: #1e40af; }
     .btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--uw-text); }
-    .btn-secondary:hover { background: #f1f5f9; }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; }
 
     .lightbox-img {
       max-width: 100%;
@@ -639,7 +666,7 @@
       .home-grid { grid-template-columns: 1fr; }
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
-      .meta-row-3 { grid-template-columns: 1fr; }
+      .meta-row-3, .append-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -674,7 +701,7 @@
       <div class="home-card">
         <div class="home-card-header">
           <div>
-            <div class="home-card-title">Paste &amp; Create Block</div>
+            <div class="home-card-title">Paste &amp; Create or Append Block</div>
             <div class="home-subtext">Paste from OpenEvidence, PathologyOutlines, or Doximity (preserves inline images)</div>
           </div>
           <button class="btn-action btn-secondary" onclick="loadSampleQuestions()">Load Sample</button>
@@ -713,13 +740,23 @@
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
           <div style="display:flex; gap:8px;">
             <button class="btn-action btn-primary-dark" onclick="createBlockFromPaste()">
-              Start Block
+              Start New Block
             </button>
             <button class="btn-action btn-secondary" onclick="clearPasteBox()">
               Clear Box
             </button>
           </div>
           <span id="importStatus" style="color:var(--uw-red); font-size:12.5px; font-weight:600;"></span>
+        </div>
+
+        <div class="append-row">
+          <div>
+            <label class="field-label">Append to Existing Block</label>
+            <select id="appendTargetSelect"></select>
+          </div>
+          <button class="btn-action btn-accent" id="appendToBlockBtn" onclick="appendPasteToBlock()">
+            Append to Block
+          </button>
         </div>
       </div>
 
@@ -729,7 +766,10 @@
             <div class="home-card-title">Choose a Saved Block</div>
             <div class="home-subtext">Select a block to start answering questions</div>
           </div>
-          <button class="mini-icon-btn remediate" id="remediationBlockBtn" onclick="createRemediationBlock()">+ Remediation (0)</button>
+          <div class="review-builders">
+            <button class="mini-icon-btn marked" id="markedBlockBtn" onclick="createMarkedReviewBlock()" title="Create a new review block from all marked/flagged questions across blocks">+ Marked (0)</button>
+            <button class="mini-icon-btn remediate" id="remediationBlockBtn" onclick="createRemediationBlock()" title="Create a new review block from all missed or flagged questions across blocks">+ Remediation (0)</button>
+          </div>
         </div>
 
         <div class="block-list" id="homeBlockList"></div>
@@ -860,18 +900,24 @@
       }
     }
 
+    // Breaks each option explanation (including "A (SMARCA4): ...") and adjacent sentences onto separate lines
     function formatExplanationText(rawExp) {
       const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
       if (!text) return "";
 
+      // 1. Insert paragraph break before any choice label (e.g., "A (SMARCA4): ...", "C (IDH2): ...", "B. ..."),
+      //    even when glued directly onto the end of the previous sentence with no space ("...keratinization.C (IDH2):").
       let spaced = text.replace(
-        /([.!?])\s+(?=(?:Option\s+)?\(?[A-F1-6]\)?(?:[\.\):]|\s+(?:is|are|was|were)\b))/gi,
-        "$1\n\n"
+        /(?:^|([.!?])\s*|\n+)(?=(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:\s*\([^)]*\))?(?:[\.\):]|\s+(?:is|are|was|were)\b))/gi,
+        (_, punct) => (punct ? `${punct}\n\n` : "\n\n")
       );
+
+      // 2. Also break after a sentence ends if the next sentence starts a separate point/note
+      spaced = spaced.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n");
 
       const lines = spaced.split("\n");
       const out = [];
-      const optionStartRe = /^(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:[\.\):]|\s+(?:is|are|was|were)\b)/i;
+      const optionStartRe = /^(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:\s*\([^)]*\))?(?:[\.\):]|\s+(?:is|are|was|were)\b)/i;
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
@@ -907,39 +953,72 @@
       return isIncorrect || Boolean(q.flagged);
     }
 
-    function collectMissedOrFlaggedQuestions() {
+    function cloneForReview(q) {
+      return {
+        source: q.source || "OpenEvidence",
+        topic: (q.topic || "Pathology Review").trim(),
+        vignette: q.vignette,
+        vignetteHtml: q.vignetteHtml || escapeHtml(q.vignette),
+        vignetteImages: Array.isArray(q.vignetteImages) ? [...q.vignetteImages] : [],
+        choices: [...(q.choices || [])],
+        correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
+        explanation: q.explanation || "",
+        explanationHtml: q.explanationHtml || escapeHtml(formatExplanationText(q.explanation || "")),
+        explanationImages: Array.isArray(q.explanationImages) ? [...q.explanationImages] : [],
+        educationalObjective: q.educationalObjective || "",
+        markersToMemorize: q.markersToMemorize || "",
+        selectedIndex: null,
+        submitted: false,
+        flagged: false,
+        struck: new Set()
+      };
+    }
+
+    function collectQuestionsByPredicate(predicate) {
       const seen = new Set();
       const collected = [];
 
       blocks.forEach(block => {
         block.questions.forEach(q => {
-          if (!isMissedOrFlagged(q)) return;
+          if (!predicate(q)) return;
           const dedupeKey = `${(q.vignette || "").trim()}||${(q.choices || []).join("|")}`;
           if (seen.has(dedupeKey)) return;
           seen.add(dedupeKey);
-
-          collected.push({
-            source: q.source || "OpenEvidence",
-            topic: (q.topic || "Pathology Review").trim(),
-            vignette: q.vignette,
-            vignetteHtml: q.vignetteHtml || escapeHtml(q.vignette),
-            vignetteImages: Array.isArray(q.vignetteImages) ? [...q.vignetteImages] : [],
-            choices: [...(q.choices || [])],
-            correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
-            explanation: q.explanation || "",
-            explanationHtml: q.explanationHtml || escapeHtml(formatExplanationText(q.explanation || "")),
-            explanationImages: Array.isArray(q.explanationImages) ? [...q.explanationImages] : [],
-            educationalObjective: q.educationalObjective || "",
-            markersToMemorize: q.markersToMemorize || "",
-            selectedIndex: null,
-            submitted: false,
-            flagged: false,
-            struck: new Set()
-          });
+          collected.push(cloneForReview(q));
         });
       });
 
       return collected;
+    }
+
+    function collectMarkedQuestions() {
+      return collectQuestionsByPredicate(q => Boolean(q.flagged));
+    }
+
+    function collectMissedOrFlaggedQuestions() {
+      return collectQuestionsByPredicate(isMissedOrFlagged);
+    }
+
+    function createMarkedReviewBlock() {
+      const markedQs = collectMarkedQuestions();
+      if (markedQs.length === 0) return;
+
+      const defaultTitle = `Marked Review (${formatShortDate(new Date().toISOString())})`;
+      const customTitle = prompt("Name for your new marked review block:", defaultTitle);
+      if (customTitle === null) return;
+
+      const newBlock = {
+        id: generateId(),
+        name: (customTitle.trim() || defaultTitle),
+        createdAt: new Date().toISOString(),
+        secondsElapsed: 0,
+        currentIndex: 0,
+        questions: markedQs
+      };
+
+      blocks.push(newBlock);
+      saveState();
+      launchBlock(newBlock.id);
     }
 
     function createRemediationBlock() {
@@ -1531,7 +1610,7 @@
       return `${inferredTopic} (${formatShortDate(new Date().toISOString())})`;
     }
 
-    function createBlockFromPaste() {
+    function parsePasteInputForImport() {
       const pasteEl = document.getElementById("pasteInput");
       const rawText = normalizeWs(pasteEl.innerText || "").trim();
       const statusEl = document.getElementById("importStatus");
@@ -1539,7 +1618,7 @@
 
       if (!rawText && pasteEl.querySelectorAll("img").length === 0) {
         statusEl.textContent = "Paste questions first.";
-        return;
+        return null;
       }
 
       const defaultSource = document.getElementById("sourceSelect").value;
@@ -1558,24 +1637,61 @@
         statusEl.textContent = qCount > 0
           ? `Detected ${qCount} "Question" header(s), but could not match at least 2 choices per item.`
           : "Could not detect questions with choices. Check formatting and try again.";
-        return;
+        return null;
       }
 
       const hydrated = hydrateQuestions(extracted, defaultSource, defaultTopic, isJsonRestore);
+      return {
+        pasteEl,
+        hydrated,
+        defaultSource,
+        rawTopicInput,
+        customBlockName
+      };
+    }
+
+    function createBlockFromPaste() {
+      const parsed = parsePasteInputForImport();
+      if (!parsed) return;
+
       const newBlock = {
         id: generateId(),
-        name: buildAutoBlockName(customBlockName, rawTopicInput, hydrated, defaultSource),
+        name: buildAutoBlockName(parsed.customBlockName, parsed.rawTopicInput, parsed.hydrated, parsed.defaultSource),
         createdAt: new Date().toISOString(),
         secondsElapsed: 0,
         currentIndex: 0,
-        questions: hydrated
+        questions: parsed.hydrated
       };
 
       blocks.push(newBlock);
       document.getElementById("blockNameInput").value = "";
-      pasteEl.innerHTML = "";
+      parsed.pasteEl.innerHTML = "";
       saveState();
       launchBlock(newBlock.id);
+    }
+
+    function appendPasteToBlock() {
+      const targetId = document.getElementById("appendTargetSelect").value;
+      const targetBlock = blocks.find(b => b.id === targetId);
+      const statusEl = document.getElementById("importStatus");
+      statusEl.textContent = "";
+
+      if (!targetBlock) {
+        statusEl.textContent = "Select an existing block to append to.";
+        return;
+      }
+
+      const parsed = parsePasteInputForImport();
+      if (!parsed) return;
+
+      const firstNewIndex = targetBlock.questions.length;
+      targetBlock.questions = targetBlock.questions.concat(parsed.hydrated);
+      targetBlock.currentIndex = firstNewIndex;
+
+      document.getElementById("blockNameInput").value = "";
+      parsed.pasteEl.innerHTML = "";
+      saveState();
+      launchBlock(targetBlock.id);
     }
 
     function renderImagesHtml(images, labelPrefix) {
@@ -1680,10 +1796,35 @@
       document.getElementById("itemIndicator").textContent = "Home";
       updateTimerDisplay();
 
+      const markedCount = collectMarkedQuestions().length;
+      const markedBtn = document.getElementById("markedBlockBtn");
+      markedBtn.textContent = `+ Marked (${markedCount})`;
+      markedBtn.disabled = markedCount === 0;
+
       const remediationCount = collectMissedOrFlaggedQuestions().length;
       const remBtn = document.getElementById("remediationBlockBtn");
       remBtn.textContent = `+ Remediation (${remediationCount})`;
       remBtn.disabled = remediationCount === 0;
+
+      const appendSelect = document.getElementById("appendTargetSelect");
+      const appendBtn = document.getElementById("appendToBlockBtn");
+      if (blocks.length === 0) {
+        appendSelect.innerHTML = `<option value="">No saved blocks yet</option>`;
+        appendSelect.disabled = true;
+        appendBtn.disabled = true;
+      } else {
+        const prevSelected = appendSelect.value;
+        appendSelect.innerHTML = blocks.map((b, idx) =>
+          `<option value="${escapeHtml(b.id)}">Block ${idx + 1}: ${escapeHtml(b.name)} (${b.questions.length} Qs)</option>`
+        ).join("");
+        if (blocks.some(b => b.id === prevSelected)) {
+          appendSelect.value = prevSelected;
+        } else if (activeBlockId && blocks.some(b => b.id === activeBlockId)) {
+          appendSelect.value = activeBlockId;
+        }
+        appendSelect.disabled = false;
+        appendBtn.disabled = false;
+      }
 
       const listEl = document.getElementById("homeBlockList");
       if (blocks.length === 0) {
