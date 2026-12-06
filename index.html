@@ -43,12 +43,13 @@
       border-bottom: 2px solid var(--uw-navy-dark);
       user-select: none;
       flex-shrink: 0;
+      gap: 10px;
     }
 
     .uw-header-left, .uw-header-center, .uw-header-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-badge {
@@ -63,6 +64,7 @@
     .item-indicator {
       font-size: 14px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .flag-label {
@@ -81,22 +83,88 @@
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.22);
       color: #fff;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 4px;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 5px;
       transition: background 0.15s;
+      white-space: nowrap;
     }
     .toolbar-btn:hover { background: rgba(255,255,255,0.22); }
+    .toolbar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .toolbar-btn.primary {
       background: #2563eb;
       border-color: #3b82f6;
       font-weight: 600;
     }
     .toolbar-btn.primary:hover { background: #1d4ed8; }
+
+    .filter-bar {
+      background: #e9eef5;
+      border-bottom: 1px solid var(--uw-border);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--uw-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-right: 4px;
+    }
+
+    .filter-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--uw-text);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .filter-pill:hover { background: #f1f5f9; }
+    .filter-pill.active {
+      background: var(--uw-navy);
+      color: #fff;
+      border-color: var(--uw-navy);
+    }
+
+    .topic-filter-select {
+      padding: 4px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--uw-text);
+      max-width: 260px;
+    }
+
+    .save-badge {
+      font-size: 11.5px;
+      color: var(--uw-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .workspace {
       display: flex;
@@ -105,7 +173,7 @@
     }
 
     .q-sidebar {
-      width: 54px;
+      width: 56px;
       background: #e2e8f0;
       border-right: 1px solid var(--uw-border);
       overflow-y: auto;
@@ -118,7 +186,7 @@
     }
 
     .q-num-btn {
-      width: 38px;
+      width: 40px;
       height: 30px;
       border: 1px solid #cbd5e1;
       background: #fff;
@@ -166,6 +234,23 @@
 
     .pane-right {
       background: #fafbfc;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      color: var(--uw-muted);
+      gap: 12px;
+      background: #fff;
+    }
+    .empty-state h3 {
+      color: var(--uw-navy);
+      font-size: 18px;
     }
 
     .source-tag {
@@ -233,6 +318,8 @@
       border-radius: 4px;
       margin-top: 6px;
     }
+
+    .hidden { display: none !important; }
 
     .highlight-hint {
       font-size: 12px;
@@ -307,6 +394,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .btn-submit {
@@ -389,7 +477,6 @@
       z-index: 100;
       padding: 16px;
     }
-    .modal-backdrop.hidden { display: none; }
 
     .modal-card {
       background: #fff;
@@ -446,8 +533,8 @@
 
     .rich-paste-box {
       width: 100%;
-      min-height: 240px;
-      max-height: 360px;
+      min-height: 220px;
+      max-height: 340px;
       overflow-y: auto;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -472,10 +559,10 @@
     }
 
     .btn-action {
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 5px;
       border: 1px solid transparent;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -486,6 +573,8 @@
     .btn-primary-dark:hover { background: var(--uw-navy-dark); }
     .btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--uw-text); }
     .btn-secondary:hover { background: #f1f5f9; }
+    .btn-danger { background: #fff; border-color: #fca5a5; color: var(--uw-red); }
+    .btn-danger:hover { background: var(--uw-red-bg); }
 
     .format-hint {
       background: #f8fafc;
@@ -505,7 +594,7 @@
       margin: 0 auto;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 900px) {
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
       .meta-row { grid-template-columns: 1fr; }
@@ -531,10 +620,36 @@
     </div>
 
     <div class="uw-header-right">
-      <button class="toolbar-btn" onclick="exportSessionJSON()" title="Download block as JSON">Export JSON</button>
+      <button class="toolbar-btn" onclick="triggerJsonUpload()" title="Import saved JSON file">Load JSON</button>
+      <button class="toolbar-btn" onclick="exportSessionJSON()" title="Download entire bank as JSON">Export JSON</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleJsonUpload(event)" />
       <span id="timerDisplay" style="font-variant-numeric: tabular-nums; font-size: 13.5px;">00:00</span>
     </div>
   </header>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-pill active" data-status="all" onclick="setStatusFilter('all')">All (0)</button>
+      <button class="filter-pill" data-status="correct" onclick="setStatusFilter('correct')">Correct (0)</button>
+      <button class="filter-pill" data-status="incorrect" onclick="setStatusFilter('incorrect')">Incorrect (0)</button>
+      <button class="filter-pill" data-status="unanswered" onclick="setStatusFilter('unanswered')">Unanswered (0)</button>
+      <button class="filter-pill" data-status="flagged" onclick="setStatusFilter('flagged')">Flagged (0)</button>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Topic:</span>
+      <select id="topicFilterSelect" class="topic-filter-select" onchange="setTopicFilter(this.value)">
+        <option value="all">All Topics (0)</option>
+      </select>
+      <button class="filter-pill hidden" id="resetFiltersBtn" onclick="resetFilters()">Reset Filters</button>
+    </div>
+
+    <div class="save-badge">
+      <span id="storageStatus">Auto-saved locally</span>
+      <button class="filter-pill" style="color:var(--uw-red); border-color:#fca5a5;" onclick="clearSavedBank()" title="Erase all stored questions and progress">Clear Bank</button>
+    </div>
+  </div>
 
   <div class="workspace">
     <aside class="q-sidebar" id="qSidebar"></aside>
@@ -551,10 +666,10 @@
     </div>
   </footer>
 
-  <div class="modal-backdrop" id="importModal">
+  <div class="modal-backdrop hidden" id="importModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Paste PathologyOutlines / OpenEvidence / Doximity Questions</h2>
+        <h2>Paste OpenEvidence / PathologyOutlines / Doximity Questions</h2>
         <button class="toolbar-btn" onclick="closeImportModal()">✕ Close</button>
       </div>
       <div class="modal-body">
@@ -563,45 +678,45 @@
           <div>
             <label class="field-label">Source Label</label>
             <select id="sourceSelect">
-              <option value="PathologyOutlines">PathologyOutlines</option>
               <option value="OpenEvidence">OpenEvidence</option>
+              <option value="PathologyOutlines">PathologyOutlines</option>
               <option value="Doximity">Doximity</option>
               <option value="Custom QBank">Custom QBank</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Block Topic / Tag (Optional)</label>
-            <input type="text" id="topicInput" placeholder="Leave blank to auto-use Reference: tag when present" />
+            <label class="field-label">Topic / Organ System Tag (Used for Filtering)</label>
+            <input type="text" id="topicInput" placeholder="e.g., Hematopathology, GI, Forensic (blank uses Reference: tag)" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Highlight &amp; Copy Directly from Webpage (Preserves Inline Images)</label>
+          <label class="field-label">Paste Questions (Preserves Inline Images &amp; Auto-Saves to Browser)</label>
           <div
             id="pasteInput"
             class="rich-paste-box"
             contenteditable="true"
-            data-placeholder="Highlight and copy directly from PathologyOutlines (including inline images), OpenEvidence, or Doximity, then paste here..."
+            data-placeholder="Highlight and copy directly from OpenEvidence, PathologyOutlines (including inline images), or Doximity, then paste here..."
           ></div>
         </div>
 
         <div class="format-hint">
-          <strong>Supported Formats &amp; Inline Images:</strong> Highlights from <strong>PathologyOutlines</strong> (<code>Question N</code>, <code>1.–5.</code> options, <code>Answer N</code> + <code>C. ...</code>, <code>Comment Here</code>, <code>Reference: ...</code>) and <strong>OpenEvidence / Doximity</strong> are parsed automatically. Relative image paths from PathologyOutlines are resolved to <code>https://www.pathologyoutlines.com/</code> and rendered inline.
+          <strong>Auto-Persistence &amp; Formats:</strong> Everything you load or append is automatically saved in your browser's <code>localStorage</code> so you can close the tab and resume anytime. Use <strong>Append to Saved Bank</strong> to build a cumulative longitudinal review bank filterable by topic, missed items, or flags.
         </div>
 
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-action btn-primary-dark" onclick="handleImport(false)">
-              Load into UWorld Block
+            <button class="btn-action btn-primary-dark" onclick="handleImport(true)">
+              Append to Saved Bank
             </button>
-            <button class="btn-action btn-secondary" onclick="handleImport(true)">
-              Append to Current Block
+            <button class="btn-action btn-secondary" onclick="handleImport(false)">
+              Replace Entire Bank
             </button>
             <button class="btn-action btn-secondary" onclick="clearPasteBox()">
               Clear Box
             </button>
             <button class="btn-action btn-secondary" onclick="loadSampleQuestions()">
-              Load Sample Question
+              Load Sample
             </button>
           </div>
           <span id="importStatus" style="color:var(--uw-red); font-size:12.5px; font-weight:600;"></span>
@@ -651,11 +766,17 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "pathqbank_state_v1";
     const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"];
+
     let questions = [];
-    let currentIndex = 0;
+    let currentIndex = 0; // Index into full `questions` array
     let secondsElapsed = 0;
     let timerInterval = null;
+    let filterState = {
+      status: "all", // "all" | "correct" | "incorrect" | "unanswered" | "flagged"
+      topic: "all"
+    };
 
     document.addEventListener("mouseup", highlightSelection);
 
@@ -701,6 +822,194 @@
         this.appendChild(temp);
       }
     });
+
+    function saveState() {
+      try {
+        const serializedQuestions = questions.map(q => ({
+          source: q.source,
+          topic: q.topic,
+          vignette: q.vignette,
+          vignetteHtml: q.vignetteHtml,
+          vignetteImages: q.vignetteImages || [],
+          choices: q.choices,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          explanationImages: q.explanationImages || [],
+          educationalObjective: q.educationalObjective || "",
+          markersToMemorize: q.markersToMemorize || "",
+          selectedIndex: q.selectedIndex,
+          submitted: q.submitted,
+          flagged: q.flagged,
+          struck: Array.from(q.struck || [])
+        }));
+
+        const payload = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          currentIndex,
+          secondsElapsed,
+          filterState,
+          questions: serializedQuestions
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const statusEl = document.getElementById("storageStatus");
+        if (statusEl) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          statusEl.textContent = `Saved (${questions.length} items • ${timeStr})`;
+          statusEl.style.color = "var(--uw-muted)";
+        }
+      } catch (err) {
+        const statusEl = document.getElementById("storageStatus");
+        if (statusEl) {
+          statusEl.textContent = "Storage full — export JSON to back up";
+          statusEl.style.color = "var(--uw-red)";
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+          return false;
+        }
+
+        questions = hydrateQuestions(parsed.questions, "OpenEvidence", "Pathology Review", true);
+        currentIndex = Math.min(Math.max(0, parsed.currentIndex || 0), questions.length - 1);
+        secondsElapsed = Number.isFinite(parsed.secondsElapsed) ? parsed.secondsElapsed : 0;
+        if (parsed.filterState) {
+          filterState.status = parsed.filterState.status || "all";
+          filterState.topic = parsed.filterState.topic || "all";
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function clearSavedBank() {
+      if (questions.length > 0) {
+        const confirmed = confirm("Delete all saved questions, answers, and highlights from this browser?");
+        if (!confirmed) return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      questions = [];
+      currentIndex = 0;
+      secondsElapsed = 0;
+      filterState = { status: "all", topic: "all" };
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById("timerDisplay").textContent = "00:00";
+      document.getElementById("storageStatus").textContent = "Bank cleared";
+      renderAll();
+    }
+
+    function matchesFilters(q) {
+      if (filterState.topic !== "all" && (q.topic || "Pathology Review") !== filterState.topic) {
+        return false;
+      }
+      switch (filterState.status) {
+        case "correct":
+          return q.submitted && q.selectedIndex === q.correctIndex;
+        case "incorrect":
+          return q.submitted && q.selectedIndex !== q.correctIndex;
+        case "unanswered":
+          return !q.submitted;
+        case "flagged":
+          return Boolean(q.flagged);
+        default:
+          return true;
+      }
+    }
+
+    function getFilteredIndices() {
+      const indices = [];
+      for (let i = 0; i < questions.length; i++) {
+        if (matchesFilters(questions[i])) indices.push(i);
+      }
+      return indices;
+    }
+
+    function setStatusFilter(status) {
+      filterState.status = status;
+      const filtered = getFilteredIndices();
+      if (filtered.length > 0 && !filtered.includes(currentIndex)) {
+        currentIndex = filtered[0];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setTopicFilter(topic) {
+      filterState.topic = topic;
+      const filtered = getFilteredIndices();
+      if (filtered.length > 0 && !filtered.includes(currentIndex)) {
+        currentIndex = filtered[0];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetFilters() {
+      filterState.status = "all";
+      filterState.topic = "all";
+      saveState();
+      renderAll();
+    }
+
+    function updateFilterBar() {
+      const counts = {
+        all: questions.length,
+        correct: 0,
+        incorrect: 0,
+        unanswered: 0,
+        flagged: 0
+      };
+      const topicCounts = new Map();
+
+      questions.forEach(q => {
+        if (q.submitted) {
+          if (q.selectedIndex === q.correctIndex) counts.correct++;
+          else counts.incorrect++;
+        } else {
+          counts.unanswered++;
+        }
+        if (q.flagged) counts.flagged++;
+
+        const t = (q.topic || "Pathology Review").trim();
+        topicCounts.set(t, (topicCounts.get(t) || 0) + 1);
+      });
+
+      const labels = {
+        all: `All (${counts.all})`,
+        correct: `Correct (${counts.correct})`,
+        incorrect: `Incorrect (${counts.incorrect})`,
+        unanswered: `Unanswered (${counts.unanswered})`,
+        flagged: `Flagged (${counts.flagged})`
+      };
+
+      document.querySelectorAll(".filter-pill[data-status]").forEach(btn => {
+        const st = btn.getAttribute("data-status");
+        btn.textContent = labels[st] || st;
+        btn.classList.toggle("active", filterState.status === st);
+      });
+
+      const topicSelect = document.getElementById("topicFilterSelect");
+      const sortedTopics = Array.from(topicCounts.keys()).sort((a, b) => a.localeCompare(b));
+      if (filterState.topic !== "all" && !topicCounts.has(filterState.topic)) {
+        filterState.topic = "all";
+      }
+
+      topicSelect.innerHTML = `<option value="all">All Topics (${questions.length})</option>` +
+        sortedTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${topicCounts.get(t)})</option>`).join("");
+      topicSelect.value = filterState.topic;
+
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      const isFiltered = filterState.status !== "all" || filterState.topic !== "all";
+      resetBtn.classList.toggle("hidden", !isFiltered);
+    }
 
     function normalizeWs(str) {
       return String(str || "").replace(/\u00A0/g, " ");
@@ -754,7 +1063,9 @@
       return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function tryParseJSON(raw) {
@@ -855,7 +1166,6 @@
         rawLines.push({ type: "line", value: currentLine });
       }
 
-      // Merge standalone choice markers like "1." on one line with the choice text on the next line
       const merged = [];
       let pendingMarker = null;
 
@@ -904,7 +1214,7 @@
         if (entry.type === "line") {
           const trimmed = normalizeWs(entry.value).trim();
           if (/^Format note:/i.test(trimmed)) continue;
-          if (/^(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*$/i.test(trimmed)) break;
+          if (/^(?:#{1,4}\s*)?(?:\*\*)?Answer Key(?:\*\*)?\s*$/i.test(trimmed)) continue;
 
           if (
             /^(?:#{1,4}\s*)?(?:\*\*)?(?:Correct\s+Answer|Answer|Correct\s+Option|Key)\b/i.test(trimmed) ||
@@ -946,7 +1256,7 @@
 
         for (const entry of group) {
           if (entry.type === "image") {
-            const imgObj = { src: entry.src, alt: entry.alt || "PathologyOutlines image" };
+            const imgObj = { src: entry.src, alt: entry.alt || "Pathology image" };
             if (section === "explanation" || section === "objective" || section === "markers") {
               explanationImages.push(imgObj);
             } else {
@@ -988,10 +1298,10 @@
             const letterInTail = tail.match(/^(?:\*\*)?\(?([A-F1-6])\)?[\.\):]?(?:\*\*)?\s*(.*)$/i);
             if (letterInTail) {
               correctLetter = normalizeChoiceLetter(letterInTail[1]);
-              const rem = (letterInTail[2] || "").trim();
+              const rem = (letterInTail[2] || "").replace(/\*\*/g, "").trim();
               if (rem) explanationLines.push(`${correctLetter ? correctLetter + ". " : ""}${rem}`);
             } else if (tail) {
-              explanationLines.push(tail);
+              explanationLines.push(tail.replace(/\*\*/g, ""));
             }
             continue;
           }
@@ -1001,7 +1311,7 @@
             if (choiceMatch && choiceMatch[2].trim()) {
               section = "choices";
               const letter = normalizeChoiceLetter(choiceMatch[1]) || choiceMatch[1].toUpperCase();
-              const text = choiceMatch[2].replace(/\*\*$/, "").trim();
+              const text = choiceMatch[2].replace(/\*\*/g, "").trim();
               choices.push(`${letter}. ${text}`);
               continue;
             }
@@ -1010,7 +1320,7 @@
           const objMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:High-yield\s+pearl|Educational\s+Objective|Key\s+Takeaway|Bottom\s+Line)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (objMatch) {
             section = "objective";
-            const rem = objMatch[1].replace(/\*\*$/, "").trim();
+            const rem = objMatch[1].replace(/\*\*/g, "").trim();
             if (rem) objectiveLines.push(rem);
             continue;
           }
@@ -1019,7 +1329,7 @@
           if (memMatch) {
             section = "markers";
             const label = memMatch[1].replace(/\*/g, "").trim();
-            const rem = memMatch[2].replace(/\*\*$/, "").trim();
+            const rem = memMatch[2].replace(/\*\*/g, "").trim();
             markersLines.push(rem ? `${label}: ${rem}` : label);
             continue;
           }
@@ -1027,7 +1337,7 @@
           const expMatch = line.match(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Explanation|Rationale|Discussion)(?:\*\*)?\s*[:\-]\s*(.*)$/i);
           if (expMatch) {
             section = "explanation";
-            const rem = expMatch[1].replace(/\*\*$/, "").trim();
+            const rem = expMatch[1].replace(/\*\*/g, "").trim();
             if (rem) explanationLines.push(rem);
             continue;
           }
@@ -1036,14 +1346,14 @@
             vignetteLines.push(line.replace(/^(?:#{1,4}\s*)?(?:\*\*)?(?:Question|Item)\s*\d+[:.)\s-]+/i, ""));
           } else if (section === "choices") {
             if (choices.length > 0) {
-              choices[choices.length - 1] += " " + line;
+              choices[choices.length - 1] += " " + line.replace(/\*\*/g, "");
             }
           } else if (section === "explanation") {
-            explanationLines.push(line);
+            explanationLines.push(line.replace(/\*\*/g, ""));
           } else if (section === "objective") {
-            objectiveLines.push(line);
+            objectiveLines.push(line.replace(/\*\*/g, ""));
           } else if (section === "markers") {
-            markersLines.push(line);
+            markersLines.push(line.replace(/\*\*/g, ""));
           }
         }
 
@@ -1087,7 +1397,7 @@
       return parsed;
     }
 
-    function hydrateQuestions(rawItems, defaultSource, defaultTopic) {
+    function hydrateQuestions(rawItems, defaultSource, defaultTopic, preserveProgress = false) {
       return rawItems.map(q => {
         const normalizedChoices = (q.choices || []).map((choice, idx) => {
           const trimmed = String(choice).trim();
@@ -1099,11 +1409,13 @@
           return trimmed;
         });
 
+        const hasSavedHtml = preserveProgress && typeof q.vignetteHtml === "string" && q.vignetteHtml.length > 0;
+
         return {
           source: q.source || defaultSource,
-          topic: q.topic || defaultTopic,
+          topic: (q.topic || defaultTopic || "Pathology Review").trim(),
           vignette: q.vignette,
-          vignetteHtml: escapeHtml(q.vignette),
+          vignetteHtml: hasSavedHtml ? q.vignetteHtml : escapeHtml(q.vignette),
           vignetteImages: Array.isArray(q.vignetteImages) ? q.vignetteImages : [],
           choices: normalizedChoices,
           correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
@@ -1111,9 +1423,9 @@
           explanationImages: Array.isArray(q.explanationImages) ? q.explanationImages : [],
           educationalObjective: q.educationalObjective || "",
           markersToMemorize: q.markersToMemorize || "",
-          selectedIndex: null,
-          submitted: false,
-          flagged: false,
+          selectedIndex: preserveProgress && typeof q.selectedIndex === "number" ? q.selectedIndex : null,
+          submitted: preserveProgress ? Boolean(q.submitted) : false,
+          flagged: preserveProgress ? Boolean(q.flagged) : false,
           struck: new Set(Array.isArray(q.struck) ? q.struck : [])
         };
       });
@@ -1126,7 +1438,7 @@
       statusEl.textContent = "";
 
       if (!rawText && pasteEl.querySelectorAll("img").length === 0) {
-        statusEl.textContent = "Paste your PathologyOutlines, OpenEvidence, or Doximity questions first.";
+        statusEl.textContent = "Paste your OpenEvidence, PathologyOutlines, or Doximity questions first.";
         return;
       }
 
@@ -1134,7 +1446,8 @@
       const defaultTopic = document.getElementById("topicInput").value.trim() || "Pathology Review";
 
       let extracted = tryParseJSON(rawText);
-      if (extracted.length === 0) {
+      const isJsonRestore = extracted.length > 0;
+      if (!isJsonRestore) {
         extracted = parseRichPasteElement(pasteEl, defaultSource, defaultTopic);
       }
 
@@ -1146,19 +1459,22 @@
         return;
       }
 
-      const hydrated = hydrateQuestions(extracted, defaultSource, defaultTopic);
+      const hydrated = hydrateQuestions(extracted, defaultSource, defaultTopic, isJsonRestore);
 
       if (append && questions.length > 0) {
         const startIdx = questions.length;
         questions = questions.concat(hydrated);
+        filterState = { status: "all", topic: "all" };
         currentIndex = startIdx;
       } else {
         questions = hydrated;
+        filterState = { status: "all", topic: "all" };
         currentIndex = 0;
         secondsElapsed = 0;
       }
 
       startTimer();
+      saveState();
       pasteEl.innerHTML = "";
       closeImportModal();
       renderAll();
@@ -1179,7 +1495,7 @@
                   alt="${safeAlt}"
                   loading="lazy"
                   referrerpolicy="no-referrer"
-                  onclick="openLightbox('${safeSrc}', '${safeAlt}')"
+                  onclick="openLightbox(this.getAttribute('src'), this.getAttribute('alt'))"
                   onerror="this.style.display='none'; this.nextElementSibling.nextElementSibling.classList.remove('hidden');"
                 />
                 <div class="q-media-caption">${safeAlt} (click to zoom)</div>
@@ -1212,56 +1528,98 @@
         }
       ];
 
-      questions = hydrateQuestions(sample, "PathologyOutlines", "Ancillary investigations");
-      currentIndex = 0;
-      secondsElapsed = 0;
+      const hydrated = hydrateQuestions(sample, "PathologyOutlines", "Ancillary investigations");
+      questions = questions.concat(hydrated);
+      filterState = { status: "all", topic: "all" };
+      currentIndex = questions.length - 1;
       startTimer();
+      saveState();
       closeImportModal();
       renderAll();
     }
 
     function startTimer() {
       if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
       timerInterval = setInterval(() => {
+        if (questions.length === 0) return;
         secondsElapsed++;
-        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
-        const secs = String(secondsElapsed % 60).padStart(2, "0");
-        document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+        updateTimerDisplay();
+        if (secondsElapsed % 15 === 0) {
+          saveState();
+        }
       }, 1000);
     }
 
-    function renderAll() {
-      renderSidebar();
-      renderQuestion();
-      updateHeaderFooter();
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+      const secs = String(secondsElapsed % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
     }
 
-    function renderSidebar() {
+    function renderAll() {
+      updateFilterBar();
+      const filteredIndices = getFilteredIndices();
+      if (filteredIndices.length > 0 && !filteredIndices.includes(currentIndex)) {
+        currentIndex = filteredIndices[0];
+      }
+      renderSidebar(filteredIndices);
+      renderQuestion(filteredIndices);
+      updateHeaderFooter(filteredIndices);
+    }
+
+    function renderSidebar(filteredIndices) {
       const sidebar = document.getElementById("qSidebar");
       sidebar.innerHTML = "";
-      questions.forEach((q, idx) => {
+      filteredIndices.forEach(realIdx => {
+        const q = questions[realIdx];
         const btn = document.createElement("button");
         btn.className = "q-num-btn";
-        if (idx === currentIndex) btn.classList.add("active");
+        if (realIdx === currentIndex) btn.classList.add("active");
         if (q.flagged) btn.classList.add("flagged");
         if (q.submitted) {
           btn.classList.add(q.selectedIndex === q.correctIndex ? "correct" : "incorrect");
         }
-        btn.textContent = idx + 1;
+        btn.textContent = realIdx + 1;
+        btn.title = `#${realIdx + 1} • ${q.topic || "Pathology Review"}`;
         btn.onclick = () => {
-          currentIndex = idx;
+          currentIndex = realIdx;
+          saveState();
           renderAll();
         };
         sidebar.appendChild(btn);
       });
     }
 
-    function renderQuestion() {
+    function renderQuestion(filteredIndices) {
       const container = document.getElementById("mainContainer");
-      if (questions.length === 0) return;
+
+      if (questions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No Saved Questions Yet</h3>
+            <p>Paste questions from OpenEvidence, PathologyOutlines, or Doximity to start your persistent review bank.</p>
+            <button class="btn-action btn-primary-dark" onclick="openImportModal()">+ Paste Questions</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (filteredIndices.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No Questions Match Current Filter</h3>
+            <p>Adjust the status pills or topic dropdown above, or reset filters to view all ${questions.length} saved items.</p>
+            <button class="btn-action btn-secondary" onclick="resetFilters()">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
 
       const q = questions[currentIndex];
       const isCorrect = q.selectedIndex === q.correctIndex;
+      const posInFiltered = filteredIndices.indexOf(currentIndex);
+      const hasNextInFilter = posInFiltered !== -1 && posInFiltered < filteredIndices.length - 1;
 
       const choicesHtml = q.choices.map((choice, idx) => {
         let rowClass = "choice-row";
@@ -1305,10 +1663,10 @@
 
       container.innerHTML = `
         <section class="pane pane-left" id="vignettePane">
-          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)}</span>
+          <span class="source-tag">${escapeHtml(q.source)} • ${escapeHtml(q.topic)} • Q#${currentIndex + 1}</span>
           <div class="vignette-text" id="vignetteContent">${q.vignetteHtml}</div>
           ${renderImagesHtml(q.vignetteImages, "Vignette Image")}
-          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow. Click any image to zoom.</div>
+          <div class="highlight-hint">Tip: Drag across any text in the vignette to highlight it in yellow (saved automatically). Click any image to zoom.</div>
         </section>
 
         <section class="pane pane-right">
@@ -1318,7 +1676,10 @@
               <button class="btn-submit" onclick="submitAnswer()" ${q.submitted || q.selectedIndex === null ? "disabled" : ""}>
                 ${q.submitted ? "Answered" : "Submit Answer"}
               </button>
-              ${q.submitted && currentIndex < questions.length - 1 ? `
+              ${q.submitted ? `
+                <button class="btn-action btn-secondary" onclick="resetCurrentQuestion()" title="Clear answer on this question to re-attempt">Re-attempt</button>
+              ` : ""}
+              ${q.submitted && hasNextInFilter ? `
                 <button class="btn-action btn-secondary" onclick="navigate(1)">Next Question ▶</button>
               ` : ""}
             </div>
@@ -1330,51 +1691,84 @@
 
     function selectChoice(idx) {
       const q = questions[currentIndex];
-      if (q.submitted) return;
+      if (!q || q.submitted) return;
       q.selectedIndex = idx;
-      renderQuestion();
+      saveState();
+      renderQuestion(getFilteredIndices());
     }
 
     function toggleStrike(e, idx) {
       e.stopPropagation();
       const q = questions[currentIndex];
+      if (!q) return;
       if (q.struck.has(idx)) q.struck.delete(idx);
       else q.struck.add(idx);
-      renderQuestion();
+      saveState();
+      renderQuestion(getFilteredIndices());
     }
 
     function submitAnswer() {
       const q = questions[currentIndex];
-      if (q.selectedIndex === null || q.submitted) return;
+      if (!q || q.selectedIndex === null || q.submitted) return;
       q.submitted = true;
+      saveState();
+      renderAll();
+    }
+
+    function resetCurrentQuestion() {
+      const q = questions[currentIndex];
+      if (!q) return;
+      q.submitted = false;
+      q.selectedIndex = null;
+      q.struck.clear();
+      saveState();
       renderAll();
     }
 
     function toggleFlag() {
       if (questions.length === 0) return;
       questions[currentIndex].flagged = document.getElementById("flagCheckbox").checked;
-      renderSidebar();
+      saveState();
+      renderAll();
     }
 
     function navigate(delta) {
-      const next = currentIndex + delta;
-      if (next >= 0 && next < questions.length) {
-        currentIndex = next;
+      const filteredIndices = getFilteredIndices();
+      if (filteredIndices.length === 0) return;
+      const pos = filteredIndices.indexOf(currentIndex);
+      const nextPos = pos + delta;
+      if (nextPos >= 0 && nextPos < filteredIndices.length) {
+        currentIndex = filteredIndices[nextPos];
+        saveState();
         renderAll();
       }
     }
 
-    function updateHeaderFooter() {
+    function updateHeaderFooter(filteredIndices) {
       const total = questions.length;
-      document.getElementById("itemIndicator").textContent = total ? `Item ${currentIndex + 1} of ${total}` : "Item 0 of 0";
-      document.getElementById("flagCheckbox").checked = total ? questions[currentIndex].flagged : false;
-      document.getElementById("prevBtn").disabled = currentIndex <= 0;
-      document.getElementById("nextBtn").disabled = currentIndex >= total - 1;
+      const filteredTotal = filteredIndices.length;
+      const posInFiltered = filteredIndices.indexOf(currentIndex);
+      const isFiltered = filterState.status !== "all" || filterState.topic !== "all";
+
+      if (total === 0) {
+        document.getElementById("itemIndicator").textContent = "Item 0 of 0";
+      } else if (filteredTotal === 0) {
+        document.getElementById("itemIndicator").textContent = `0 matching (of ${total})`;
+      } else if (isFiltered) {
+        document.getElementById("itemIndicator").textContent = `Filtered ${posInFiltered + 1} of ${filteredTotal} (Q#${currentIndex + 1})`;
+      } else {
+        document.getElementById("itemIndicator").textContent = `Item ${currentIndex + 1} of ${total}`;
+      }
+
+      document.getElementById("flagCheckbox").checked = (total > 0 && filteredTotal > 0) ? questions[currentIndex].flagged : false;
+      document.getElementById("flagCheckbox").disabled = filteredTotal === 0;
+      document.getElementById("prevBtn").disabled = posInFiltered <= 0;
+      document.getElementById("nextBtn").disabled = posInFiltered === -1 || posInFiltered >= filteredTotal - 1;
 
       const answered = questions.filter(q => q.submitted);
       const correct = answered.filter(q => q.selectedIndex === q.correctIndex).length;
       const pct = answered.length ? Math.round((correct / answered.length) * 100) : 0;
-      document.getElementById("scoreSummary").textContent = `Score: ${correct} / ${answered.length} (${pct}%)`;
+      document.getElementById("scoreSummary").textContent = `Overall Score: ${correct} / ${answered.length} (${pct}%) • Bank: ${total}`;
     }
 
     function highlightSelection() {
@@ -1418,18 +1812,20 @@
 
       sel.removeAllRanges();
       questions[currentIndex].vignetteHtml = container.innerHTML;
+      saveState();
     }
 
     function clearHighlights() {
       if (questions.length === 0) return;
       const q = questions[currentIndex];
       q.vignetteHtml = escapeHtml(q.vignette);
-      renderQuestion();
+      saveState();
+      renderQuestion(getFilteredIndices());
     }
 
     function exportSessionJSON() {
       if (questions.length === 0) return;
-      const cleanExport = questions.map(({ vignetteHtml, struck, ...rest }) => ({
+      const cleanExport = questions.map(({ struck, ...rest }) => ({
         ...rest,
         struck: Array.from(struck || [])
       }));
@@ -1437,10 +1833,59 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `pathqbank-${(questions[0].topic || "block").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+      a.download = `pathqbank-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    function triggerJsonUpload() {
+      document.getElementById("jsonFileInput").click();
+    }
+
+    function handleJsonUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+          const valid = arr.filter(q => q && q.vignette && Array.isArray(q.choices) && q.choices.length >= 2);
+          if (valid.length === 0) {
+            alert("No valid questions found in JSON file.");
+            return;
+          }
+          const hydrated = hydrateQuestions(valid, "OpenEvidence", "Pathology Review", true);
+          const startIdx = questions.length;
+          questions = questions.concat(hydrated);
+          filterState = { status: "all", topic: "all" };
+          currentIndex = startIdx;
+          startTimer();
+          saveState();
+          renderAll();
+        } catch (err) {
+          alert("Could not parse JSON file.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (questions.length > 0) saveState();
+    });
+
+    (function init() {
+      const restored = loadState();
+      if (restored) {
+        startTimer();
+        renderAll();
+      } else {
+        renderAll();
+        openImportModal();
+      }
+    })();
   </script>
 </body>
 </html>
