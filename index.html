@@ -900,24 +900,26 @@
       }
     }
 
-    // Breaks each option explanation (including "A (SMARCA4): ...") and adjacent sentences onto separate lines
+    // Breaks only at option/choice explanation headers (e.g., "A (SMARCA4): ...", "C (IDH2): ...", "B.")
+    // while leaving regular narrative/prose paragraphs intact.
     function formatExplanationText(rawExp) {
       const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
       if (!text) return "";
 
-      // 1. Insert paragraph break before any choice label (e.g., "A (SMARCA4): ...", "C (IDH2): ...", "B. ..."),
-      //    even when glued directly onto the end of the previous sentence with no space ("...keratinization.C (IDH2):").
+      // Protect parenthetical tokens like "(CD99/NKX2.2):" from being misread as a choice header
+      const optionHeaderPattern =
+        "(?:[-*•]\\s*)?(?:Option\\s+)?\\(?[A-F]\\)?(?:\\s*\\([^)]*\\))?(?:[\\.:]|\\s+(?:is|are|was|were)\\b)";
+
+      // Insert a paragraph break before any choice header, even when glued directly after a period
+      // (e.g., "...keratinization.C (IDH2): ...")
       let spaced = text.replace(
-        /(?:^|([.!?])\s*|\n+)(?=(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:\s*\([^)]*\))?(?:[\.\):]|\s+(?:is|are|was|were)\b))/gi,
+        new RegExp(`(?:^|([.!?])\\s*|\\n+)(?=${optionHeaderPattern})`, "gi"),
         (_, punct) => (punct ? `${punct}\n\n` : "\n\n")
       );
 
-      // 2. Also break after a sentence ends if the next sentence starts a separate point/note
-      spaced = spaced.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n");
-
       const lines = spaced.split("\n");
       const out = [];
-      const optionStartRe = /^(?:[-*•]\s*)?(?:Option\s+)?\(?[A-F1-6]\)?(?:\s*\([^)]*\))?(?:[\.\):]|\s+(?:is|are|was|were)\b)/i;
+      const optionStartRe = new RegExp(`^${optionHeaderPattern}`, "i");
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
