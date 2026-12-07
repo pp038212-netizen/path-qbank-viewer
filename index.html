@@ -18,6 +18,8 @@
       --uw-green-bg: #dcfce7;
       --uw-red: #b91c1c;
       --uw-red-bg: #fee2e2;
+      --uw-amber: #92400e;
+      --uw-amber-bg: #fef3c7;
       --uw-highlight: #fef08a;
     }
 
@@ -94,6 +96,12 @@
       white-space: nowrap;
     }
     .toolbar-btn:hover { background: rgba(255,255,255,0.22); }
+    .toolbar-btn.active-tab {
+      background: #fff;
+      color: var(--uw-navy);
+      border-color: #fff;
+      font-weight: 700;
+    }
     .toolbar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .toolbar-btn.primary {
       background: #2563eb;
@@ -233,6 +241,143 @@
       border-color: #fca5a5;
     }
     .mini-icon-btn.danger:hover:not(:disabled) { background: var(--uw-red-bg); }
+
+    .insights-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--uw-bg);
+    }
+
+    .insights-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .insights-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--uw-border);
+      border-radius: 7px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--uw-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--uw-navy);
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .insight-card {
+      background: #fff;
+      border: 1px solid var(--uw-border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .insight-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      background: #fafbfc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-pill.missed {
+      background: var(--uw-red-bg);
+      color: var(--uw-red);
+    }
+    .status-pill.marked {
+      background: var(--uw-amber-bg);
+      color: var(--uw-amber);
+    }
+    .status-pill.topic {
+      background: var(--uw-light-blue);
+      color: var(--uw-blue);
+    }
+
+    .ai-packet-box {
+      width: 100%;
+      min-height: 290px;
+      max-height: 460px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #f8fafc;
+      color: var(--uw-text);
+      resize: vertical;
+    }
+
+    .topic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .topic-table th, .topic-table td {
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .topic-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--uw-navy);
+    }
 
     .test-view {
       display: flex;
@@ -676,7 +821,8 @@
     }
 
     @media (max-width: 960px) {
-      .home-grid { grid-template-columns: 1fr; }
+      .home-grid, .insights-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .split-container { flex-direction: column; }
       .pane-left { border-right: none; border-bottom: 2px solid var(--uw-border); }
       .pane-right { max-width: none; flex: 1; }
@@ -690,6 +836,7 @@
     <div class="uw-header-left">
       <span class="brand-badge">PathQBank</span>
       <button class="toolbar-btn" id="homeBtn" onclick="showHomeView()">Home</button>
+      <button class="toolbar-btn" id="insightsBtn" onclick="showInsightsView()">Insights</button>
       <span class="item-indicator" id="itemIndicator">Home</span>
       <label class="flag-label hidden" id="flagLabelWrap">
         <input type="checkbox" id="flagCheckbox" onchange="toggleFlag()" />
@@ -791,6 +938,55 @@
     </div>
   </section>
 
+  <section class="insights-view hidden" id="insightsView">
+    <div class="insights-wrap">
+      <div class="insights-top-bar">
+        <div>
+          <div class="home-card-title" style="font-size:18px;">Missed &amp; Marked (Unsure) Insights</div>
+          <div class="home-subtext">Review missed and marked questions, inspect topic patterns, and copy a structured packet for AI analysis</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <select id="insightsScopeSelect" onchange="renderInsights()" style="width:auto; min-width:210px;"></select>
+          <button class="btn-action btn-primary-dark" id="copyInsightsBtn" onclick="copyInsightsPacket()">Copy AI Analysis Packet</button>
+          <span id="copyInsightsStatus" style="font-size:12.5px; font-weight:600; color:var(--uw-green);"></span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="insightsKpiGrid"></div>
+
+      <div class="insights-grid">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="insight-card">
+            <div class="home-card-header" style="padding-bottom:8px;">
+              <div class="home-card-title">Topic Breakdown</div>
+              <div class="home-subtext">Sorted by missed + marked volume</div>
+            </div>
+            <div id="insightsTopicContainer"></div>
+          </div>
+
+          <div class="insight-card">
+            <div class="home-card-header" style="padding-bottom:8px;">
+              <div class="home-card-title">Missed &amp; Marked Questions</div>
+              <div class="home-subtext" id="insightsItemsCount">0 items</div>
+            </div>
+            <div id="insightsItemsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="home-card-header" style="padding-bottom:8px;">
+            <div>
+              <div class="home-card-title">AI Analysis Packet</div>
+              <div class="home-subtext">Ready to paste into AI for error-pattern &amp; weak-area analysis</div>
+            </div>
+            <button class="btn-action btn-secondary" onclick="copyInsightsPacket()">Copy</button>
+          </div>
+          <textarea id="aiPacketTextarea" class="ai-packet-box" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="test-view hidden" id="testView">
     <div class="workspace">
       <aside class="q-sidebar" id="qSidebar"></aside>
@@ -854,7 +1050,7 @@
 
     let blocks = [];
     let activeBlockId = null;
-    let currentView = "home"; // "home" | "test"
+    let currentView = "home"; // "home" | "test" | "insights"
     let timerInterval = null;
 
     document.addEventListener("mouseup", highlightSelection);
@@ -914,6 +1110,51 @@
       }
     }
 
+    function formatInTextReference(rawRef) {
+      const cleaned = normalizeWs(rawRef || "")
+        .replace(/\(.*?\)/g, "")
+        .replace(/\[.*?\]/g, "")
+        .trim();
+      if (!cleaned) return "";
+
+      const yearMatch = cleaned.match(/\b(19\d{2}|20\d{2})\b/);
+      const year = yearMatch ? yearMatch[1] : "";
+
+      const beforeYear = year ? cleaned.slice(0, yearMatch.index).trim() : cleaned;
+      const authorPart = beforeYear.split(/\b(?:Journal|Histopathology|Thyroid|Arch\s+Pathol|Am\s+J\s+Pathol|Mod\s+Pathol|Hum\s+Pathol|Virchows|Cancer|J\s+Clin)\b/i)[0].trim();
+
+      const hasMultipleAuthors =
+        /\bet\s+al\.?\b/i.test(authorPart) ||
+        /\band\b/i.test(authorPart) ||
+        /&/.test(authorPart) ||
+        (authorPart.match(/;/g) || []).length >= 1;
+
+      const leadChunk = authorPart.split(/\s*(?:;|,?\s+and\b|&|\bet\s+al\.?)\s*/i)[0].trim();
+      let lastName = leadChunk;
+
+      if (lastName.includes(",")) {
+        lastName = lastName.split(",")[0].trim();
+      } else {
+        const tokens = lastName.split(/\s+/).filter(Boolean);
+        if (tokens.length > 1) {
+          const lastTok = tokens[tokens.length - 1].replace(/\.$/, "");
+          if (lastTok.length === 1 && tokens.length >= 2) {
+            lastName = tokens[tokens.length - 2].replace(/\.$/, "");
+          } else {
+            lastName = lastTok;
+          }
+        }
+      }
+
+      lastName = lastName.replace(/[^A-Za-z'-]/g, "");
+      if (!lastName) return cleaned;
+
+      if (year) {
+        return hasMultipleAuthors ? `${lastName} et al., ${year}` : `${lastName}, ${year}`;
+      }
+      return hasMultipleAuthors ? `${lastName} et al.` : lastName;
+    }
+
     function formatExplanationText(rawExp) {
       const text = normalizeWs(rawExp || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
       if (!text) return "";
@@ -942,9 +1183,16 @@
       return blk ? (blk.secondsElapsed || 0) : 0;
     }
 
+    function isMissed(q) {
+      return Boolean(q.submitted && q.selectedIndex !== q.correctIndex);
+    }
+
+    function isMarked(q) {
+      return Boolean(q.flagged);
+    }
+
     function isMissedOrFlagged(q) {
-      const isIncorrect = Boolean(q.submitted && q.selectedIndex !== q.correctIndex);
-      return isIncorrect || Boolean(q.flagged);
+      return isMissed(q) || isMarked(q);
     }
 
     function cloneForReview(q) {
@@ -986,11 +1234,250 @@
     }
 
     function collectMarkedQuestions() {
-      return collectQuestionsByPredicate(q => Boolean(q.flagged));
+      return collectQuestionsByPredicate(isMarked);
     }
 
     function collectMissedOrFlaggedQuestions() {
       return collectQuestionsByPredicate(isMissedOrFlagged);
+    }
+
+    function getInsightRecords(scopeBlockId = "all") {
+      const targetBlocks = scopeBlockId && scopeBlockId !== "all"
+        ? blocks.filter(b => b.id === scopeBlockId)
+        : blocks;
+
+      const records = [];
+      targetBlocks.forEach((b, bIdx) => {
+        b.questions.forEach((q, qIdx) => {
+          const missed = isMissed(q);
+          const marked = isMarked(q);
+          if (!missed && !marked) return;
+
+          const struckLabels = Array.from(q.struck || [])
+            .map(i => q.choices[i] || `#${i + 1}`);
+
+          records.push({
+            blockId: b.id,
+            blockName: b.name || `Block ${bIdx + 1}`,
+            questionNumber: qIdx + 1,
+            source: q.source || "OpenEvidence",
+            topic: (q.topic || "Pathology Review").trim(),
+            missed,
+            marked,
+            vignette: q.vignette || "",
+            choices: q.choices || [],
+            selectedChoice: typeof q.selectedIndex === "number" ? (q.choices[q.selectedIndex] || "Unanswered") : "Unanswered",
+            correctChoice: q.choices[q.correctIndex] || "",
+            struckChoices: struckLabels,
+            explanation: q.explanation || ""
+          });
+        });
+      });
+
+      return records;
+    }
+
+    function buildAiAnalysisPacket(records, scopeLabel) {
+      const missedCount = records.filter(r => r.missed).length;
+      const markedCount = records.filter(r => r.marked).length;
+      const bothCount = records.filter(r => r.missed && r.marked).length;
+
+      const topicMap = new Map();
+      records.forEach(r => {
+        const cur = topicMap.get(r.topic) || { topic: r.topic, missed: 0, marked: 0, total: 0 };
+        if (r.missed) cur.missed += 1;
+        if (r.marked) cur.marked += 1;
+        cur.total += 1;
+        topicMap.set(r.topic, cur);
+      });
+
+      const topicLines = Array.from(topicMap.values())
+        .sort((a, b) => b.total - a.total)
+        .map(t => `- ${t.topic}: ${t.total} flagged/missed (${t.missed} missed, ${t.marked} marked unsure)`);
+
+      const itemBlocks = records.map((r, idx) => {
+        const flags = [];
+        if (r.missed) flags.push("MISSED");
+        if (r.marked) flags.push("MARKED/UNSURE");
+
+        const lines = [
+          `### Item ${idx + 1} [${flags.join(" + ")}] — ${r.topic} (${r.blockName}, Q#${r.questionNumber}, ${r.source})`,
+          `Vignette: ${r.vignette}`,
+          `Choices: ${r.choices.join(" | ")}`,
+          `User Picked: ${r.selectedChoice}`,
+          `Correct Answer: ${r.correctChoice}`
+        ];
+        if (r.struckChoices.length > 0) {
+          lines.push(`Struck Out: ${r.struckChoices.join(" | ")}`);
+        }
+        if (r.explanation) {
+          lines.push(`Explanation: ${r.explanation}`);
+        }
+        return lines.join("\n");
+      });
+
+      return [
+        `# Pathology Question Bank Error & Uncertainty Analysis (${scopeLabel})`,
+        `Total Missed + Marked (Unique): ${records.length} | Missed: ${missedCount} | Marked (Unsure): ${markedCount} | Both Missed & Marked: ${bothCount}`,
+        ``,
+        `## Topic Distribution`,
+        topicLines.length > 0 ? topicLines.join("\n") : `- None`,
+        ``,
+        `## AI Analysis Request`,
+        `Analyze the questions below. For each item, classify the primary error/uncertainty type (knowledge gap, discrimination error, retrieval failure, reasoning error, or process error), identify the high-yield pathology discriminator or diagnostic pitfall, and summarize recurring weak themes with concise study priorities.`,
+        ``,
+        `## Question Details`,
+        itemBlocks.length > 0 ? itemBlocks.join("\n\n") : `No missed or marked questions in this scope.`
+      ].join("\n");
+    }
+
+    function showInsightsView() {
+      currentView = "insights";
+      updateTimerDisplay();
+      saveState();
+      renderView();
+    }
+
+    function renderInsights() {
+      const scopeSelect = document.getElementById("insightsScopeSelect");
+      const prevScope = scopeSelect.value || "all";
+
+      scopeSelect.innerHTML = [
+        `<option value="all">All Saved Blocks (${blocks.length})</option>`,
+        ...blocks.map((b, idx) =>
+          `<option value="${escapeHtml(b.id)}">Block ${idx + 1}: ${escapeHtml(b.name)}</option>`)
+      ].join("");
+
+      if (prevScope === "all" || blocks.some(b => b.id === prevScope)) {
+        scopeSelect.value = prevScope;
+      } else if (activeBlockId && blocks.some(b => b.id === activeBlockId)) {
+        scopeSelect.value = activeBlockId;
+      } else {
+        scopeSelect.value = "all";
+      }
+
+      const selectedScope = scopeSelect.value;
+      const scopeLabel = selectedScope === "all"
+        ? "All Saved Blocks"
+        : (blocks.find(b => b.id === selectedScope)?.name || "Selected Block");
+
+      const records = getInsightRecords(selectedScope);
+      const missedRecords = records.filter(r => r.missed);
+      const markedRecords = records.filter(r => r.marked);
+      const bothRecords = records.filter(r => r.missed && r.marked);
+
+      document.getElementById("insightsKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Missed Questions</div>
+          <div class="kpi-value" style="color:var(--uw-red);">${missedRecords.length}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Marked (Unsure)</div>
+          <div class="kpi-value" style="color:var(--uw-amber);">${markedRecords.length}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Missed &amp; Marked</div>
+          <div class="kpi-value">${bothRecords.length}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Unique Review</div>
+          <div class="kpi-value">${records.length}</div>
+        </div>
+      `;
+
+      const topicMap = new Map();
+      records.forEach(r => {
+        const cur = topicMap.get(r.topic) || { topic: r.topic, missed: 0, marked: 0, total: 0 };
+        if (r.missed) cur.missed += 1;
+        if (r.marked) cur.marked += 1;
+        cur.total += 1;
+        topicMap.set(r.topic, cur);
+      });
+
+      const sortedTopics = Array.from(topicMap.values()).sort((a, b) => b.total - a.total);
+      const topicContainer = document.getElementById("insightsTopicContainer");
+      if (sortedTopics.length === 0) {
+        topicContainer.innerHTML = `<div class="empty-state">No missed or marked questions yet in ${escapeHtml(scopeLabel)}.</div>`;
+      } else {
+        topicContainer.innerHTML = `
+          <table class="topic-table">
+            <thead>
+              <tr>
+                <th>Topic / Reference</th>
+                <th>Missed</th>
+                <th>Marked (Unsure)</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedTopics.map(t => `
+                <tr>
+                  <td><strong>${escapeHtml(t.topic)}</strong></td>
+                  <td style="color:var(--uw-red); font-weight:700;">${t.missed}</td>
+                  <td style="color:var(--uw-amber); font-weight:700;">${t.marked}</td>
+                  <td><strong>${t.total}</strong></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById("insightsItemsCount").textContent = `${records.length} item${records.length === 1 ? "" : "s"}`;
+      const itemsListEl = document.getElementById("insightsItemsList");
+      if (records.length === 0) {
+        itemsListEl.innerHTML = `<div class="empty-state">Answer questions or click <strong>Mark</strong> on questions you are unsure about to populate this log.</div>`;
+      } else {
+        itemsListEl.innerHTML = records.map(r => {
+          const pills = [
+            `<span class="status-pill topic">${escapeHtml(r.topic)}</span>`,
+            r.missed ? `<span class="status-pill missed">Missed</span>` : "",
+            r.marked ? `<span class="status-pill marked">Marked (Unsure)</span>` : ""
+          ].filter(Boolean).join("");
+
+          const excerpt = r.vignette.length > 180 ? r.vignette.slice(0, 180).trim() + "..." : r.vignette;
+
+          return `
+            <div class="insight-item">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div class="badge-row">${pills}</div>
+                <span class="block-item-meta">${escapeHtml(r.blockName)} • Q#${r.questionNumber}</span>
+              </div>
+              <div style="font-size:13.5px; line-height:1.45;">${escapeHtml(excerpt)}</div>
+              <div class="block-item-meta">
+                ${r.missed ? `<strong>Picked:</strong> ${escapeHtml(r.selectedChoice)} • ` : ""}
+                <strong>Correct:</strong> ${escapeHtml(r.correctChoice)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("aiPacketTextarea").value = buildAiAnalysisPacket(records, scopeLabel);
+    }
+
+    function copyInsightsPacket() {
+      const textarea = document.getElementById("aiPacketTextarea");
+      const statusEl = document.getElementById("copyInsightsStatus");
+      const text = textarea.value || "";
+      if (!text) return;
+
+      const onSuccess = () => {
+        statusEl.textContent = "Copied AI analysis packet to clipboard.";
+        setTimeout(() => { statusEl.textContent = ""; }, 2500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+          textarea.select();
+          document.execCommand("copy");
+          onSuccess();
+        });
+      } else {
+        textarea.select();
+        document.execCommand("copy");
+        onSuccess();
+      }
     }
 
     function createMarkedReviewBlock() {
@@ -1148,7 +1635,9 @@
               activeBlockId = blocks.some(b => b.id === parsed.activeBlockId)
                 ? parsed.activeBlockId
                 : blocks[0].id;
-              currentView = parsed.currentView === "test" ? "test" : "home";
+              currentView = parsed.currentView === "test"
+                ? "test"
+                : (parsed.currentView === "insights" ? "insights" : "home");
               return true;
             }
           }
@@ -1437,7 +1926,7 @@
 
           const refMatch = line.match(/^Reference\s*:\s*(.+)$/i);
           if (refMatch) {
-            referenceTopic = refMatch[1].trim();
+            referenceTopic = formatInTextReference(refMatch[1]);
             continue;
           }
 
@@ -1774,13 +2263,24 @@
 
     function renderView() {
       const isTest = currentView === "test" && Boolean(getActiveBlock());
-      document.getElementById("homeView").classList.toggle("hidden", isTest);
+      const isInsights = currentView === "insights";
+      const isHome = !isTest && !isInsights;
+
+      document.getElementById("homeView").classList.toggle("hidden", !isHome);
+      document.getElementById("insightsView").classList.toggle("hidden", !isInsights);
       document.getElementById("testView").classList.toggle("hidden", !isTest);
       document.getElementById("flagLabelWrap").classList.toggle("hidden", !isTest);
       document.getElementById("clearHighlightsBtn").classList.toggle("hidden", !isTest);
 
+      document.getElementById("homeBtn").classList.toggle("active-tab", isHome);
+      document.getElementById("insightsBtn").classList.toggle("active-tab", isInsights);
+
       if (isTest) {
         renderTestWorkspace();
+      } else if (isInsights) {
+        document.getElementById("itemIndicator").textContent = "Insights";
+        updateTimerDisplay();
+        renderInsights();
       } else {
         renderHome();
       }
