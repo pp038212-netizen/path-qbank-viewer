@@ -1118,16 +1118,19 @@
       if (!cleaned) return "";
 
       const yearMatch = cleaned.match(/\b(19\d{2}|20\d{2})\b/);
-      const year = yearMatch ? yearMatch[1] : "";
+      const hasMultipleAuthors =
+        /\bet\s+al\.?\b/i.test(cleaned) ||
+        /\band\b/i.test(cleaned) ||
+        /&/.test(cleaned) ||
+        (cleaned.match(/;/g) || []).length >= 1;
 
+      if (!yearMatch && !hasMultipleAuthors && !/,/.test(cleaned)) {
+        return cleaned;
+      }
+
+      const year = yearMatch ? yearMatch[1] : "";
       const beforeYear = year ? cleaned.slice(0, yearMatch.index).trim() : cleaned;
       const authorPart = beforeYear.split(/\b(?:Journal|Histopathology|Thyroid|Arch\s+Pathol|Am\s+J\s+Pathol|Mod\s+Pathol|Hum\s+Pathol|Virchows|Cancer|J\s+Clin)\b/i)[0].trim();
-
-      const hasMultipleAuthors =
-        /\bet\s+al\.?\b/i.test(authorPart) ||
-        /\band\b/i.test(authorPart) ||
-        /&/.test(authorPart) ||
-        (authorPart.match(/;/g) || []).length >= 1;
 
       const leadChunk = authorPart.split(/\s*(?:;|,?\s+and\b|&|\bet\s+al\.?)\s*/i)[0].trim();
       let lastName = leadChunk;
@@ -1152,7 +1155,7 @@
       if (year) {
         return hasMultipleAuthors ? `${lastName} et al., ${year}` : `${lastName}, ${year}`;
       }
-      return hasMultipleAuthors ? `${lastName} et al.` : lastName;
+      return hasMultipleAuthors ? `${lastName} et al.` : cleaned;
     }
 
     function formatExplanationText(rawExp) {
@@ -1750,7 +1753,7 @@
         "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "TR", "TABLE"
       ]);
 
-      function walk(node, listCtx = null) {
+      function walk(node, listCtx = null, insideListItem = false) {
         if (node.nodeType === Node.TEXT_NODE) {
           if (node.nodeValue) {
             tokens.push({ type: "text", value: normalizeWs(node.nodeValue) });
@@ -1772,28 +1775,45 @@
         if (tag === "OL" || tag === "UL") {
           tokens.push({ type: "newline" });
           const items = Array.from(node.children).filter(c => c.tagName && c.tagName.toUpperCase() === "LI");
-          items.forEach((li, idx) => {
-            walk(li, { ordered: tag === "OL", index: idx + 1 });
+          let runningIndex = parseInt(node.getAttribute("start") || "1", 10);
+          if (!Number.isFinite(runningIndex)) runningIndex = 1;
+
+          items.forEach(li => {
+            const explicitVal = parseInt(li.getAttribute("value") || "", 10);
+            const itemIndex = Number.isFinite(explicitVal) ? explicitVal : runningIndex;
+            walk(li, { ordered: tag === "OL", index: itemIndex }, false);
+            runningIndex = itemIndex + 1;
           });
           tokens.push({ type: "newline" });
           return;
         }
 
-        const isBlock = blockTags.has(tag);
-        if (isBlock) tokens.push({ type: "newline" });
-
-        if (tag === "LI" && listCtx && listCtx.ordered) {
-          const prefixSample = normalizeWs((node.textContent || "").slice(0, 12)).trim();
-          if (!/^(?:\(?[A-F1-9]\)?[\.\):])/i.test(prefixSample)) {
-            tokens.push({ type: "text", value: `${listCtx.index}. ` });
+        if (tag === "LI") {
+          tokens.push({ type: "newline" });
+          if (listCtx && listCtx.ordered) {
+            const prefixSample = normalizeWs((node.textContent || "").trim().slice(0, 12));
+            if (!/^(?:\(?[A-F1-9]\)?[\.\):])/i.test(prefixSample)) {
+              tokens.push({ type: "text", value: `${listCtx.index}. ` });
+            }
           }
+          Array.from(node.childNodes).forEach(child => walk(child, null, true));
+          tokens.push({ type: "newline" });
+          return;
         }
 
-        Array.from(node.childNodes).forEach(child => walk(child, null));
-        if (isBlock) tokens.push({ type: "newline" });
+        const isBlock = blockTags.has(tag);
+        if (isBlock && !insideListItem) {
+          tokens.push({ type: "newline" });
+        }
+
+        Array.from(node.childNodes).forEach(child => walk(child, null, insideListItem));
+
+        if (isBlock) {
+          tokens.push({ type: "newline" });
+        }
       }
 
-      Array.from(rootEl.childNodes).forEach(node => walk(node, null));
+      Array.from(rootEl.childNodes).forEach(node => walk(node, null, false));
 
       const rawLines = [];
       let currentLine = "";
@@ -1835,8 +1855,8 @@
         const trimmed = normalizeWs(item.value).trim();
         if (!trimmed) continue;
 
-        const markerOnly = trimmed.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):](?:\*\*)?$/i);
-        if (markerOnly) {
+        const markerOnly = trimmed.match(/^(?:[-*•]\s*)?(?:\*\*)?\(?([A-F1-6])\)?[\.\):]?(?:\*\*)?$/i);
+        if (markerOnly && /[\.\):]$/.test(trimmed.replace(/\*/g, ""))) {
           pendingMarker = `${markerOnly[1]}. `;
           continue;
         }
